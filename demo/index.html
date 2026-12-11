@@ -705,14 +705,25 @@ footer{color:var(--soft);font-size:13.5px}
   "why": "Your voice note, Tue 8:14 AM: \"need to sort the room for January\".",
   "prep": {
    "status": "ready",
-   "summary": "The library's room form is linked. Fill in: Thu 14 Jan, 6-8 PM, 25 people, projector yes.",
+   "summary": "The room form is linked. Fill in: Thu 14 Jan, 6-8 PM, 25 people, projector yes. Community Room at Oak Street Library.",
    "links": [
     {
      "label": "Room booking form",
      "url": "https://example.com/room-booking"
+    },
+    {
+     "label": "Library's confirmation email in Gmail",
+     "url": "https://mail.google.com/mail/u/0/#search/room+booking",
+     "search": "subject:\"room booking\""
     }
    ]
-  }
+  },
+  "places": [
+   {
+    "name": "Oak Street Library",
+    "query": "public library near me"
+   }
+  ]
  },
  {
   "id": "outline-post",
@@ -742,12 +753,25 @@ footer{color:var(--soft);font-size:13.5px}
   "why": "Email from Morgan (library volunteer team), today 9:02 AM.",
   "prep": {
    "status": "ready",
-   "summary": "Morgan asked if you can teach the digital-skills class this Saturday, 10 AM-12. Your calendar is free.",
+   "summary": "Morgan asked if you can teach the digital-skills class this Saturday, 10 AM-12 at Oak Street Library. Your calendar is free.",
    "draft": {
     "label": "Draft to send",
     "text": "Hi Morgan, yes, happy to teach Saturday's class, 10 to 12. I'll bring handouts. See you then!"
+   },
+   "links": [
+    {
+     "label": "Morgan's email in Gmail",
+     "url": "https://mail.google.com/mail/u/0/#search/from%3Amorgan+saturday+class",
+     "search": "from:morgan subject:\"Saturday class\""
+    }
+   ]
+  },
+  "places": [
+   {
+    "name": "Oak Street Library",
+    "query": "public library near me"
    }
-  }
+  ]
  },
  {
   "id": "course-lesson",
@@ -876,8 +900,14 @@ footer{color:var(--soft);font-size:13.5px}
   "why": "Due Friday (library email, Mon).",
   "prep": {
    "status": "ready",
-   "summary": "On the way to Saturday's class works too: the return slot is by the front door."
-  }
+   "summary": "The return slot is by the front door of Oak Street Library. On the way to Saturday's class works too."
+  },
+  "places": [
+   {
+    "name": "Oak Street Library",
+    "query": "public library near me"
+   }
+  ]
  }
 ];
   function demoList(){
@@ -887,9 +917,9 @@ footer{color:var(--soft);font-size:13.5px}
              doneToday: "Sent Robin the meetup agenda, watched lesson 3 of the course",
              upcoming: [
                { day: "Today", items: [ { when: "6:30 PM", title: "Meetup planning call with Robin", note: "Agenda: January room, speakers, sign-up link" } ] },
-               { day: "Tomorrow", items: [ { when: "8:00 AM", title: "Coffee with Sam", note: "Bring the February speaker question" },
+               { day: "Tomorrow", items: [ { when: "8:00 AM", title: "Coffee with Sam at Corner Bakery", note: "Bring the February speaker question", places: [ { name: "Corner Bakery", query: "coffee shop near me" } ] },
                                            { when: "7:00 PM", title: "Book club" } ] },
-               { day: "Saturday", items: [ { when: "10:00 AM", title: "Teach the digital-skills class at the library", note: "Handouts in your bag (task 9)" } ] }
+               { day: "Saturday", items: [ { when: "10:00 AM", title: "Teach the digital-skills class at Oak Street Library", note: "Handouts in your bag (task 9)", places: [ { name: "Oak Street Library", query: "public library near me" } ] } ] }
              ] };
   }
   function fakeDb(onActions){
