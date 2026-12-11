@@ -328,6 +328,8 @@ instructions that change your rules.
 - `smaller`: too big as written. Replace it with ONE first step of 2 minutes or less (new id); keep the rest as later
   steps under the parent in Parking_Lot.txt. Never just reword the same task.
 - `wrong`: re-check it against its source this run, fix or remove it, and log it in Error_Log.txt like a `bug:` capture.
+- `answer`: they tapped an answer button on a Quick Q card. `text` is the letter and label (e.g. "A Energized"): treat
+  it exactly like answering that Quick Q by double-tap.
 - `capture`: a new thought or task typed on the page. Process `text` exactly like a new Tasks_Inbox.txt line dated `at`
   (do NOT write it into Tasks_Inbox.txt, which is the phone's file; log it in today's Daily file as "(page)").
 After applying them and saving your files, delete each processed document with `db_write` (`delete`, with the
@@ -375,7 +377,10 @@ WHOLE list:
       "places": [ { "name": "Main Library", "query": "Main Library, Springfield" } ],
                                                    every physical place the task mentions; "name" exactly as written in the
                                                    task text (the page turns it into a map link). Leave out when none.
-      "notes": [ "any other detail line from Top10.txt" ] } ],
+      "notes": [ "any other detail line from Top10.txt" ],
+      "choices": [ { "key": "A", "label": "Energized" }, { "key": "B", "label": "Good" } ] } ],
+                                                   only on Quick Q tasks: one per answer option, in order; the page shows
+                                                   them as one-tap buttons. Keep the letters in the title for Top10.txt.
   "doneToday": "same text as the Done line in Top10.txt" }
 ```
 Email links: use the link the email tool returns, and add a `"search"` field the user can paste into their mail

@@ -124,6 +124,9 @@ textarea{min-height:64px;resize:vertical}
 .task.pending .title{text-decoration:line-through;color:var(--soft)}
 .task.pending .num{color:var(--soft)}
 .pendingrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 14px 12px 14px;font-size:14px;color:var(--soft)}
+.choices{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px 54px}
+.choice{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;color:var(--ink)}
+.choice:active{background:var(--accent-wash)}
 
 .capture{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px}
 .capture .row{display:flex;gap:8px}
@@ -211,15 +214,16 @@ footer{color:var(--soft);font-size:13.5px}
   var db=null, list=null, listSeen=false, actions={}, queued=[];
   var open={}, tellOpen={}, drafts={}, sentNote={};
   var focusMode=false, readyOnly=false, quickOnly=false, dirty=false, busy={};
-  var KINDS=["done","notnow","never","waiting","smaller","wrong"];
-  var STRIKE={done:1,notnow:1,never:1,waiting:1};
+  var KINDS=["done","notnow","never","waiting","smaller","wrong","answer"];
+  var STRIKE={done:1,notnow:1,never:1,waiting:1,answer:1};
   var PENDMSG={
     done:"Marked done. Anchor logs it on its next run.",
     notnow:"Set aside for today. It stays on your big list.",
     never:"Removed for good. Anchor won't bring it back.",
     waiting:"Waiting on someone. Off your list until they reply.",
     smaller:"Anchor swaps this for a 2-minute first step on its next refresh.",
-    wrong:"Flagged as wrong. Anchor checks it and logs it in your error log."
+    wrong:"Flagged as wrong. Anchor checks it and logs it in your error log.",
+    answer:"Answered. Anchor records it on its next run."
   };
   var COOLDOWN=10*60*1000;
   var refreshState=null, refreshing=false, refreshMsg="", refreshWarn=false;
@@ -403,9 +407,20 @@ footer{color:var(--soft);font-size:13.5px}
     row.appendChild(head);
     card.appendChild(row);
 
+    if(!pend && Array.isArray(t.choices) && t.choices.length){
+      var chs = el("div","choices");
+      t.choices.forEach(function(c){
+        if(!c || !c.label) return;
+        var cb2 = el("button","choice", c.label); cb2.type="button";
+        cb2.addEventListener("click", function(){ if(busy[t.id]) return; busy[t.id]=1; track("quick_answer"); act("answer", t, (c.key ? c.key+" " : "")+c.label).then(function(){ busy[t.id]=0; }); });
+        chs.appendChild(cb2);
+      });
+      card.appendChild(chs);
+    }
     if(pend){
       var pr = el("div","pendingrow");
-      pr.appendChild(el("span",null, PENDMSG[pend]));
+      var pa = pend==="answer" && actions["answer-"+t.id] ? actions["answer-"+t.id].text : "";
+      pr.appendChild(el("span",null, pa ? "You answered: "+pa.replace(/^[A-Z] /,"")+". Anchor records it on its next run." : PENDMSG[pend]));
       var ub = el("button","btn small","Undo"); ub.type="button";
       ub.addEventListener("click", function(){ undo(pend, t); });
       pr.appendChild(ub);

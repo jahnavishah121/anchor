@@ -9,7 +9,7 @@ one page when you're ready.
 > Built for anyone who freezes when life gets overwhelming: when too much is out of your control, plans stop
 > turning into action. Anchor keeps the next small step in front of you.
 
-**Try it:** [Demo](#) · **Set it up:** about 30 minutes, below.
+**Try it:** [Demo](https://claude.ai/artifact/MHsoafkdCb9cM3g9FRyF2P) (made-up tasks; also in `demo/index.html`) · **Set it up:** about 30 minutes, below.
 
 ---
 
