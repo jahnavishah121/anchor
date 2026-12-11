@@ -94,6 +94,13 @@ h2{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08e
 .prep.ready{border-color:var(--ready)}
 .prep p,.donemeans p,.notes p{margin:0}
 .notes{display:flex;flex-direction:column;gap:6px;color:var(--soft);font-size:15px}
+.upcoming{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.upday{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.upname{font-family:var(--display);font-weight:700;font-size:16px}
+.upitem{display:grid;grid-template-columns:4.6em 1fr;gap:8px;align-items:baseline;border-top:1px solid var(--line);padding-top:7px}
+.uptime{font-size:13.5px;font-weight:600;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+.uptitle{font-size:15px;font-weight:500}
+.upnote{font-size:14px;color:var(--soft)}
 a.place{color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
 .mail{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
 .mailsub{font-weight:600}
@@ -162,6 +169,15 @@ footer{color:var(--soft);font-size:13.5px}
     <div class="demo"><strong>Demo with made-up tasks.</strong> Tap a task to open it, and try the buttons. Nothing here is saved or sent anywhere. <a href="https://github.com/jahnavishah121/anchor" target="_blank" rel="noopener noreferrer">Set up your own ↗</a></div>
   </header>
 
+  <section class="capture" aria-labelledby="capH">
+    <h2 id="capH" style="margin:0">Add a thought or task</h2>
+    <div class="row">
+      <input type="text" id="capInput" placeholder="Anything on your mind. Anchor sorts it." autocomplete="off">
+      <button class="btn primary" id="capBtn" type="button">Add</button>
+    </div>
+    <ul class="queue" id="queue"></ul>
+  </section>
+
   <section id="todaySec" hidden>
     <h2>Today</h2>
     <div class="group" id="today"></div>
@@ -176,15 +192,6 @@ footer{color:var(--soft);font-size:13.5px}
   </section>
   <div class="empty" id="empty" hidden></div>
 
-  <section class="capture" aria-labelledby="capH">
-    <h2 id="capH" style="margin:0">Add a thought or task</h2>
-    <div class="row">
-      <input type="text" id="capInput" placeholder="Anything on your mind. Anchor sorts it." autocomplete="off">
-      <button class="btn primary" id="capBtn" type="button">Add</button>
-    </div>
-    <ul class="queue" id="queue"></ul>
-  </section>
-
   <section id="doneSec" hidden>
     <h2>Done today</h2>
     <p class="donetoday" id="doneToday"></p>
@@ -193,6 +200,11 @@ footer{color:var(--soft);font-size:13.5px}
   <section id="ideaSec" hidden>
     <h2>Ideas for this page</h2>
     <div class="group" id="ideas"></div>
+  </section>
+
+  <section id="upSec" hidden>
+    <h2>Coming up</h2>
+    <div class="upcoming" id="upcoming"></div>
   </section>
 
   <footer id="foot">In your own copy, Anchor reads what you tap here on its next run (every 2 hours) and updates the list. Nothing is ever sent, posted or booked for you: Anchor stops at the draft.</footer>
@@ -520,6 +532,25 @@ footer{color:var(--soft);font-size:13.5px}
     return card;
   }
 
+  function renderUpcoming(){
+    var box=$("upcoming"); box.textContent="";
+    var days = list && Array.isArray(list.upcoming) ? list.upcoming.filter(function(d){ return d && d.day && Array.isArray(d.items) && d.items.length; }) : [];
+    $("upSec").hidden = days.length===0 || focusMode || quickOnly;
+    days.forEach(function(d){
+      var col=el("div","upday"); col.appendChild(el("div","upname",d.day));
+      d.items.forEach(function(it){
+        if(!it || !it.title) return;
+        var r=el("div","upitem");
+        r.appendChild(el("span","uptime",it.when||""));
+        var tx=el("div","uptext");
+        tx.appendChild(withPlaces("div","uptitle",it.title,it));
+        if(it.note) tx.appendChild(withPlaces("div","upnote",it.note,it));
+        r.appendChild(tx); col.appendChild(r);
+      });
+      box.appendChild(col);
+    });
+  }
+
   function render(force){
     if(!force && typing()){ dirty=true; return; }
     var nowBox=$("now"), nextBox=$("next"), todayBox=$("today"), empty=$("empty");
@@ -528,7 +559,7 @@ footer{color:var(--soft);font-size:13.5px}
     $("readyBtn").setAttribute("aria-pressed", readyOnly?"true":"false");
 
     if(!list){
-      $("nowSec").hidden=true; $("nextSec").hidden=true; $("todaySec").hidden=true; $("doneSec").hidden=true;
+      $("nowSec").hidden=true; $("nextSec").hidden=true; $("todaySec").hidden=true; $("doneSec").hidden=true; $("upSec").hidden=true;
       empty.hidden=!listSeen;
       empty.textContent="Anchor hasn't written a list here yet. It fills this page on its next run.";
       renderQueue(); return;
@@ -562,6 +593,7 @@ footer{color:var(--soft);font-size:13.5px}
         : (quickOnly ? "No quick wins right now: nothing of 5 minutes or less is fully prepared."
         : (readyOnly ? "Nothing on the list is fully prepared right now." : "Your list is empty. Anchor refills it on its next run."));
     }
+    renderUpcoming();
     var dt = list.doneToday;
     if(dt && String(dt).trim()){ $("doneSec").hidden=false; $("doneToday").textContent=String(dt); } else $("doneSec").hidden=true;
     renderQueue();
@@ -864,7 +896,12 @@ footer{color:var(--soft);font-size:13.5px}
     var d=new Date(Date.now()-17*60000);
     return { updated: d.toLocaleString([], {weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}),
              updatedIso: d.toISOString(), mode:"Normal", tasks: JSON.parse(JSON.stringify(DEMO_TASKS)),
-             doneToday: "Sent Robin the meetup agenda, watched lesson 3 of the course" };
+             doneToday: "Sent Robin the meetup agenda, watched lesson 3 of the course",
+             upcoming: [
+               { day: "Tomorrow", items: [ { when: "8:00 AM", title: "Coffee with Sam", note: "Bring the February speaker question" },
+                                           { when: "7:00 PM", title: "Book club" } ] },
+               { day: "Saturday", items: [ { when: "10:00 AM", title: "Teach the digital-skills class at the library", note: "Handouts in your bag (task 9)" } ] }
+             ] };
   }
   function fakeDb(onActions){
     var store={}, n=0;

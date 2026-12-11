@@ -381,6 +381,9 @@ WHOLE list:
       "choices": [ { "key": "A", "label": "Energized" }, { "key": "B", "label": "Good" } ] } ],
                                                    only on Quick Q tasks: one per answer option, in order; the page shows
                                                    them as one-tap buttons. Keep the letters in the title for Top10.txt.
+  "upcoming": [ { "day": "Tomorrow, Tue 1 Dec",     the "Coming up" strip: timed plans for TOMORROW and THE DAY AFTER, one entry per day
+                  "items": [ { "when": "10:00 AM", "title": "Book club", "note": "one short line, optional",
+                               "places": [ ... ] } ] } ],   same "places" rule as tasks; leave "upcoming" out when nothing is planned
   "doneToday": "same text as the Done line in Top10.txt" }
 ```
 Email links: use the link the email tool returns, and add a `"search"` field the user can paste into their mail
