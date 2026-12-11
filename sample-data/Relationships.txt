@@ -1,0 +1,28 @@
+RELATIONSHIPS: Riley's people. Anchor picks one person a day and logs every contact.
+====================================================================
+LEVELS: INNER (family, closest) · CLOSE (friends I want to see often) · FRIEND · PRO (work, professional) · ACQ (acquaintance) · SKIP (no tasks)
+
+PEOPLE
+- Grandma Mira | INNER | weekly call | LAST CONTACT: 2026-11-29 (call)
+- Theo (brother) | INNER | every 5 days | LAST CONTACT: 2026-12-04 (text)
+- Ines | CLOSE | run club | LAST CONTACT: 2026-12-05 (run club)
+- Chloe | CLOSE | old friend, other city | LAST CONTACT: 2026-11-20 (call)
+- Quill | PRO | ex-colleague from the old studio | LAST CONTACT: 2026-10-02
+- Gus | ACQ | neighbor
+
+TO ASK
+- Farah | came up: WhatsApp book club invite (Dec 7)
+
+WHATSAPP NAMES
+- Bro = Theo
+
+PATTERN: INNER every 2-4 days, CLOSE about weekly, PRO once a week on Saturdays; repeat weekly.
+
+SCHEDULE (one person a day)
+2026-12-07 Mon | Grandma Mira
+2026-12-08 Tue | Chloe
+2026-12-09 Wed | Theo
+2026-12-10 Thu | Ines
+2026-12-11 Fri | Grandma Mira
+2026-12-12 Sat | Quill
+2026-12-13 Sun | Theo

@@ -1,0 +1,9 @@
+EVENTS: upcoming events Riley signed up for. One line each.
+yyyy-MM-dd HH:MM-HH:MM | name | place | source | status
+====================================================================
+2026-12-09 18:30-20:00 | Pottery taster class | Clay Corner, Maple Hollow | email | registered
+2026-12-10 19:00-20:00 | Thursday run club | Harbor Green, Maple Hollow | WhatsApp | agreed
+2026-12-12 09:00-11:00 | Beach clean-up | Willow Shore | Event_Picks | maybe
+
+PAST
+2026-12-03 19:00-20:00 | Thursday run club | Harbor Green, Maple Hollow | WhatsApp | went: energized (met Ines)

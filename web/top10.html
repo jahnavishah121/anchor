@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anchor Top 10</title>
+<!--
+  Anchor's Top 10 page. Publish it as a Claude artifact (SETUP.md step 5): it keeps its data in the artifact's own
+  database, which Anchor writes at the end of every run and reads at the start of the next.
+  Before publishing, fill in the three settings at the top of the script below (search for "YOUR SETTINGS").
+-->
+<meta name="claude:search" content="A personal top ten task list kept up to date by a life-admin agent. Each task opens to show what counts as done, why it is on the list and the work already prepared for it, such as drafts and links. Tasks can be checked off in one tap, set aside, removed for good, made smaller or flagged as wrong, new thoughts can be captured, and a button asks the agent for a fresh list. A calm to-do board with three tasks to do now and seven up next.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one narrow column; three large "do now" cards, then seven compact rows; each opens in place. */
+  --bg:#f6f5f1; --surface:#ffffff; --ink:#1b1c2b; --soft:#5b5d73; --line:#e3e1d9;
+  --accent:#f2a516; --accent-ink:#5a3c00; --accent-wash:#fdf1d6;
+  --ready:#1f7a55; --ready-wash:#e2f3ea; --needs:#8a5a00; --needs-wash:#fbecc8; --quiet:#ecebe5;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#11131d; --surface:#1a1d2b; --ink:#e9e9f2; --soft:#a4a6bd; --line:#2b2f43;
+    --accent:#f2a516; --accent-ink:#ffd98a; --accent-wash:#33290f;
+    --ready:#6fd3a5; --ready-wash:#143326; --needs:#f0c263; --needs-wash:#3a2e10; --quiet:#242838;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11131d; --surface:#1a1d2b; --ink:#e9e9f2; --soft:#a4a6bd; --line:#2b2f43;
+  --accent:#f2a516; --accent-ink:#ffd98a; --accent-wash:#33290f;
+  --ready:#6fd3a5; --ready-wash:#143326; --needs:#f0c263; --needs-wash:#3a2e10; --quiet:#242838;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:22px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+header.top{display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.02em;margin:0;line-height:1.05}
+h1 span{color:var(--accent)}
+.stamp{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500}
+.pill[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.refresh{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.pill:disabled{opacity:.55;cursor:default}
+.btn:disabled,.check:disabled{opacity:.45;cursor:default}
+.status{font-size:14px;color:var(--soft);min-height:20px}
+.status.warn{color:var(--needs)}
+
+h2{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:var(--soft)}
+.group{display:flex;flex-direction:column;gap:10px}
+
+.task{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.task.now{border-left:5px solid var(--accent)}
+.row{display:grid;grid-template-columns:auto 1fr;align-items:start}
+.check{margin:13px 0 0 12px;width:30px;height:30px;border-radius:50%;border:2px solid var(--soft);background:var(--surface);color:transparent;font-size:17px;line-height:1;display:grid;place-items:center;padding:0}
+.check.on{background:var(--ready);border-color:var(--ready);color:var(--surface)}
+.head{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;width:100%;text-align:left;background:none;border:0;padding:14px 14px 12px 10px}
+.task.today .num{display:none}
+.task.today .head{grid-template-columns:1fr auto}
+.why{margin:0;font-size:14.5px;color:var(--soft)}
+.fresh{font-size:14px;color:var(--soft)}
+.fresh.warn{color:var(--needs)}
+.num{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.1;color:var(--accent-ink);min-width:1.4em;font-variant-numeric:tabular-nums}
+.task.next .num{font-size:17px;color:var(--soft)}
+.title{font-weight:600;font-size:17px;line-height:1.3;text-wrap:balance}
+.task.next .title{font-size:16px;font-weight:500}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.chip{font-size:12.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--quiet);color:var(--soft)}
+.chip.ready{background:var(--ready-wash);color:var(--ready)}
+.chip.partial,.chip.none{background:var(--needs-wash);color:var(--needs)}
+.chip.when{background:var(--accent-wash);color:var(--accent-ink)}
+.caret{color:var(--soft);font-size:18px;line-height:1.2;transition:transform .15s}
+.task.open .caret{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.caret{transition:none}}
+
+.body{display:none;padding:0 14px 14px 14px;flex-direction:column;gap:12px}
+.task.open .body{display:flex}
+.lbl{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin-bottom:3px}
+.donemeans{background:var(--quiet);border-radius:10px;padding:10px 12px}
+.prep{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.prep.ready{border-color:var(--ready)}
+.prep p,.donemeans p,.notes p{margin:0}
+.notes{display:flex;flex-direction:column;gap:6px;color:var(--soft);font-size:15px}
+a.place{color:inherit;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:2px}
+.mail{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.mailsub{font-weight:600}
+.mailbody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;max-height:420px;overflow:auto}
+.mailbody a{color:inherit;text-decoration:underline}
+.find{font-size:14.5px;color:var(--soft);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.find strong{color:var(--ink);font-weight:600}
+.missing{color:var(--needs);font-size:15px}
+.draft{background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;font-size:15px}
+.links,.acts{display:flex;gap:8px;flex-wrap:wrap}
+a.link,.btn{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:8px 12px;font-size:15px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+a.link::after{content:"↗";font-weight:400;color:var(--soft)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.small{padding:5px 10px;font-size:14px}
+.actgroups{display:flex;flex-wrap:wrap;gap:12px 20px}
+.actgroup{display:flex;flex-direction:column;gap:2px}
+.btn.go{background:var(--ready);border-color:var(--ready);color:var(--surface)}
+.btn.go-soft{background:var(--ready-wash);border-color:var(--ready-wash);color:var(--ready)}
+.btn.off{background:var(--needs-wash);border-color:var(--needs-wash);color:var(--needs)}
+.btn.fix{background:var(--quiet);border-color:var(--quiet);color:var(--ink)}
+.tell{display:none;flex-direction:column;gap:8px}
+.tell.show{display:flex}
+textarea,input[type=text]{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+textarea{min-height:64px;resize:vertical}
+.sent{font-size:14px;color:var(--ready)}
+
+.task.flag{border-style:dashed}
+.task.pending .title{text-decoration:line-through;color:var(--soft)}
+.task.pending .num{color:var(--soft)}
+.pendingrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 14px 12px 14px;font-size:14px;color:var(--soft)}
+
+.capture{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.capture .row{display:flex;gap:8px}
+.capture .row input{flex:1;min-width:0}
+.queue{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.queue li{display:flex;gap:8px;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
+.queue small{color:var(--soft)}
+.donetoday{color:var(--soft);font-size:15px;margin:0}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.idea p{margin:0}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:18px;color:var(--soft)}
+footer{color:var(--soft);font-size:13.5px}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand">
+      <h1>Anchor<span>.</span> Top 10</h1>
+      <div class="stamp" id="stamp">Loading your list…</div>
+    </div>
+    <div class="bar">
+      <button class="pill" id="readyBtn" aria-pressed="false" type="button">Ready to go only</button>
+      <button class="pill" id="quickBtn" aria-pressed="false" type="button">Quick wins</button>
+      <button class="pill refresh" id="refreshBtn" type="button">Refresh list</button>
+      <span class="pill" id="modePill" hidden></span>
+    </div>
+    <div class="fresh" id="fresh" hidden></div>
+    <div class="status" id="refreshNote" role="status" hidden></div>
+    <div class="status" id="status" role="status"></div>
+  </header>
+
+  <section id="todaySec" hidden>
+    <h2>Today</h2>
+    <div class="group" id="today"></div>
+  </section>
+  <section id="nowSec" hidden>
+    <h2>Do now</h2>
+    <div class="group" id="now"></div>
+  </section>
+  <section id="nextSec" hidden>
+    <h2>Up next</h2>
+    <div class="group" id="next"></div>
+  </section>
+  <div class="empty" id="empty" hidden></div>
+
+  <section class="capture" aria-labelledby="capH">
+    <h2 id="capH" style="margin:0">Add a thought or task</h2>
+    <div class="row">
+      <input type="text" id="capInput" placeholder="Anything on your mind. Anchor sorts it." autocomplete="off">
+      <button class="btn primary" id="capBtn" type="button">Add</button>
+    </div>
+    <ul class="queue" id="queue"></ul>
+  </section>
+
+  <section id="doneSec" hidden>
+    <h2>Done today</h2>
+    <p class="donetoday" id="doneToday"></p>
+  </section>
+
+  <section id="ideaSec" hidden>
+    <h2>Ideas for this page</h2>
+    <div class="group" id="ideas"></div>
+  </section>
+
+  <footer id="foot">Anchor reads what you do here on its next run and updates the list. Nothing is sent to anyone from this page. The page counts which buttons you use, never how long you spend here, so it can suggest what to add or remove.</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  // ===== YOUR SETTINGS (SETUP.md step 5) =====
+  // Your Anchor scheduled task's id (starts with "trig_"). Powers the "Refresh list" button.
+  var ANCHOR_TASK = "{{ANCHOR_TASK_ID}}";
+  // Your time zone: the same IANA name as TIMEZONE in profile.md, e.g. "America/New_York".
+  var TIME_ZONE = "{{TIMEZONE}}";
+  // The hours Anchor's schedule runs at (24 h clock, your time zone) and the minute past the hour.
+  var RUN_HOURS = [5,7,9,11,13,15,17,19,21], RUN_MINUTE = 53;
+  // ===========================================
+
+  var $ = function(id){ return document.getElementById(id); };
+  var el = function(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=String(text); return n; };
+
+  var db=null, list=null, listSeen=false, actions={}, queued=[];
+  var open={}, tellOpen={}, drafts={}, sentNote={};
+  var focusMode=false, readyOnly=false, quickOnly=false, dirty=false, busy={};
+  var KINDS=["done","notnow","never","waiting","smaller","wrong"];
+  var STRIKE={done:1,notnow:1,never:1,waiting:1};
+  var PENDMSG={
+    done:"Marked done. Anchor logs it on its next run.",
+    notnow:"Set aside for today. It stays on your big list.",
+    never:"Removed for good. Anchor won't bring it back.",
+    waiting:"Waiting on someone. Off your list until they reply.",
+    smaller:"Anchor swaps this for a 2-minute first step on its next refresh.",
+    wrong:"Flagged as wrong. Anchor checks it and logs it in your error log."
+  };
+  var COOLDOWN=10*60*1000;
+  var refreshState=null, refreshing=false, refreshMsg="", refreshWarn=false;
+
+  try{ readyOnly = localStorage.getItem("anchor.ready")==="1"; quickOnly = localStorage.getItem("anchor.quick")==="1"; }catch(e){}
+
+  var usageLocal={}, usageTimer=null, ideas=null, answers={};
+  function dayKey(){ try{ return new Intl.DateTimeFormat("en-CA",{timeZone:TIME_ZONE}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } }
+  function track(name){ usageLocal[name]=(usageLocal[name]||0)+1; if(!usageTimer) usageTimer=setTimeout(flushUsage, 4000); }
+  function flushUsage(){
+    usageTimer=null; if(!db) return;
+    var pending=usageLocal; usageLocal={}; var k=dayKey(), ref=db.doc("usage/"+k);
+    ref.get().then(function(snap){
+      var cur={}; var old = snap.exists ? (snap.data().counts||{}) : {};
+      Object.keys(old).forEach(function(n){ cur[n]=old[n]; });
+      Object.keys(pending).forEach(function(n){ cur[n]=(cur[n]||0)+pending[n]; });
+      return ref.set({ day:k, counts:cur });
+    }).catch(function(){ Object.keys(pending).forEach(function(n){ usageLocal[n]=(usageLocal[n]||0)+pending[n]; }); });
+  }
+  function renderIdeas(){
+    var box=$("ideas"); box.textContent="";
+    var items = ideas && Array.isArray(ideas.items) ? ideas.items.filter(function(x){ return x && x.id && x.text; }) : [];
+    $("ideaSec").hidden = items.length===0;
+    items.forEach(function(it){
+      var c=el("div","idea"); c.appendChild(el("p",null,it.text));
+      var a=answers[it.id];
+      if(a){ c.appendChild(el("div","sent", a.answer==="yes" ? "You said yes. Say \"apply my page ideas\" in a Claude chat and it gets built." : "You said no thanks.")); }
+      else{
+        var r=el("div","acts");
+        ["yes","no"].forEach(function(ans){
+          var b=el("button","btn small"+(ans==="yes"?" primary":""), ans==="yes"?"Yes, do it":"No thanks"); b.type="button";
+          b.addEventListener("click", function(){ if(!db) return; track("idea_"+ans); db.doc("feedback/"+it.id).set({ answer:ans, text:String(it.text), at:nowIso() }).catch(function(){ setStatus("That didn't save. Try again in a moment.", true); }); });
+          r.appendChild(b);
+        });
+        c.appendChild(r);
+      }
+      box.appendChild(c);
+    });
+  }
+
+  function setStatus(msg, warn){ var s=$("status"); s.textContent=msg||""; s.className="status"+(warn?" warn":""); }
+  function safeUrl(u){ return typeof u==="string" && u.indexOf("https://")===0 ? u : null; }
+  function mapUrl(pl){ return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(String(pl.query||pl.name)); }
+  function placesOf(t){ return (t && Array.isArray(t.places) ? t.places : []).filter(function(x){ return x && x.name; }); }
+  function mapLink(pl, label){ var a=el("a","place",label); a.href=mapUrl(pl); a.target="_blank"; a.rel="noopener noreferrer"; a.addEventListener("click", function(){ track("open_map"); }); return a; }
+  function withPlaces(tag, cls, text, t, lead){
+    var n=el(tag,cls), s=String(text||""), ps=placesOf(t);
+    if(lead) n.appendChild(document.createTextNode(lead));
+    if(!ps.length){ n.appendChild(document.createTextNode(s)); return n; }
+    var lower=s.toLowerCase(), i=0;
+    while(i<s.length){
+      var best=null, bi=-1;
+      ps.forEach(function(pl){ var k=lower.indexOf(String(pl.name).toLowerCase(), i); if(k>=0 && (bi<0 || k<bi || (k===bi && String(pl.name).length>String(best.name).length))){ bi=k; best=pl; } });
+      if(!best) break;
+      if(bi>i) n.appendChild(document.createTextNode(s.slice(i,bi)));
+      n.appendChild(mapLink(best, s.slice(bi, bi+String(best.name).length)));
+      i=bi+String(best.name).length;
+    }
+    if(i<s.length) n.appendChild(document.createTextNode(s.slice(i)));
+    return n;
+  }
+  function gmailThreadId(u){
+    var m = /^https:\/\/mail\.google\.com\/mail\/[^#]*#all\/(?:thread-f:(\d+)|([0-9a-f]{16}))/.exec(String(u||""));
+    if(!m) return null;
+    if(m[2]) return m[2];
+    try{ return BigInt(m[1]).toString(16); }catch(e){ return null; }
+  }
+  var mailOpen={}, mailData={}, mailErr={}, mailBusy={};
+  function mailFail(code){
+    if(code==="needs_reauth" || code==="server_not_connected" || code==="selection_required") return "Reading email here needs your Gmail connector. Check it in Claude's connector settings, then tap again.";
+    if(code==="approval_required" || code==="not_in_manifest" || code==="consent_required") return "Reading email here needs your OK the first time. Tap again and allow it when Claude asks.";
+    if(code==="server_unavailable" || code==="upstream_error") return "Gmail didn't answer just now. Tap again in a moment.";
+    if(code==="response_too_large") return "This email is too long to show here. Use the search below in Gmail.";
+    return "Can't show this email here ("+code+"). Use the search below in Gmail.";
+  }
+  function loadMail(id){
+    if(mailBusy[id]) return; mailBusy[id]=1; mailErr[id]=""; render(true);
+    track("read_email");
+    window.claude.use("mcp").then(function(mcp){
+      if(!mcp){ mailBusy[id]=0; mailErr[id]=mailFail("capability_disabled"); render(true); return; }
+      return mcp.callTool("Gmail","get_thread",{ threadId:id, messageFormat:"PLAIN_TEXT" }).then(function(res){
+        mailBusy[id]=0;
+        var pl = res && res.payload; var msgs = pl && Array.isArray(pl.messages) ? pl.messages : [];
+        if(!msgs.length){ mailErr[id]="Gmail returned nothing for this email. Use the search below in Gmail."; }
+        else mailData[id]=msgs;
+        render(true);
+      }, function(e){ mailBusy[id]=0; mailErr[id]=mailFail((e && e.code) || "upstream_error"); render(true); });
+    }, function(){ mailBusy[id]=0; mailErr[id]=mailFail("capability_disabled"); render(true); });
+  }
+  function linkified(text){
+    var box=el("div","mailbody"); var t=String(text||""); if(t.length>12000) t=t.slice(0,12000)+"\n\n(The rest is cut here. Use the search below to see it all in Gmail.)";
+    var re=/https:\/\/[^\s<>()\[\]"']+/g, last=0, m;
+    while((m=re.exec(t))){
+      if(m.index>last) box.appendChild(document.createTextNode(t.slice(last,m.index)));
+      var a=el("a",null,m[0].length>60 ? m[0].slice(0,57)+"..." : m[0]); a.href=m[0]; a.target="_blank"; a.rel="noopener noreferrer"; box.appendChild(a);
+      last=m.index+m[0].length;
+    }
+    if(last<t.length) box.appendChild(document.createTextNode(t.slice(last)));
+    return box;
+  }
+  function mailNode(id){
+    var w=el("div","mail");
+    if(mailBusy[id]){ w.appendChild(el("p","why","Getting the email...")); return w; }
+    if(mailErr[id]){ w.appendChild(el("p","missing",mailErr[id])); return w; }
+    (mailData[id]||[]).forEach(function(msg){
+      if(msg.subject) w.appendChild(el("div","mailsub",msg.subject));
+      var meta=[]; if(msg.sender) meta.push("From "+msg.sender); if(msg.date){ try{ meta.push(new Date(msg.date).toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"})); }catch(e){} }
+      if(meta.length) w.appendChild(el("p","why",meta.join(" · ")));
+      w.appendChild(linkified(msg.plaintextBody || msg.snippet || ""));
+      var at = Array.isArray(msg.attachments) ? msg.attachments : [];
+      at.forEach(function(x){ var n = x && (x.filename || x.name || x.title); if(n) w.appendChild(el("p","missing","Attachment: "+n+". Attachments can't open here, so get this one in Gmail with the search below.")); });
+    });
+    return w;
+  }
+  function gmailFix(u){
+    var m = /^(https:\/\/mail\.google\.com\/mail\/[^#]*)#all\/([0-9a-f]{16})$/.exec(u);
+    if(!m) return u;
+    try{ return m[1]+"#all/thread-f:"+BigInt("0x"+m[2]).toString(); }catch(e){ return u; }
+  }
+  function nowIso(){ return new Date().toISOString(); }
+  function typing(){ var a=document.activeElement; return a && (a.tagName==="TEXTAREA") ; }
+
+  function prepLabel(p){
+    var s = p && p.status;
+    if(s==="ready") return ["Ready to go","ready"];
+    if(s==="partial") return ["Partly ready","partial"];
+    return ["Needs you","none"];
+  }
+
+  function act(type, task, text){
+    if(!db) { setStatus("Can't save right now. Check you're signed in, then try again.", true); return Promise.resolve(false); }
+    track("act_"+type);
+    var data = { type:type, taskId: task ? task.id : "", title: task ? task.title : "", text: text||"", at: nowIso() };
+    var p;
+    if(KINDS.indexOf(type)>=0) p = db.doc("actions/"+type+"-"+task.id).set(data);
+    else p = db.collection("actions").add(data);
+    return p.then(function(){ return true; }, function(e){
+      setStatus("That didn't save (" + (e && e.code || "error") + "). Try again in a moment.", true); return false;
+    });
+  }
+  function undo(type, task){
+    if(!db) return;
+    track("undo");
+    db.doc("actions/"+type+"-"+task.id).delete().catch(function(){ setStatus("Couldn't undo that. Try again in a moment.", true); });
+  }
+
+  function pendingOf(t){
+    for(var i=0;i<KINDS.length;i++){ if(actions[KINDS[i]+"-"+t.id]) return KINDS[i]; }
+    return null;
+  }
+
+  function taskNode(t, n){
+    var pend = pendingOf(t);
+    var struck = pend && STRIKE[pend];
+    var sec = t.section==="now" ? "now" : (t.section==="today" ? "today" : "next");
+    var card = el("article","task "+sec+(open[t.id]?" open":"")+(struck?" pending":"")+(pend && !struck?" flag":""));
+    var row = el("div","row");
+    var ck = el("button","check"+(pend==="done"?" on":""),"✓"); ck.type="button";
+    ck.setAttribute("aria-label",(pend==="done"?"Undo done: ":"Mark done: ")+t.title);
+    ck.setAttribute("aria-pressed", pend==="done"?"true":"false");
+    ck.disabled = !!(pend && pend!=="done");
+    ck.addEventListener("click", function(){
+      if(pend==="done"){ undo("done", t); return; }
+      track("row_check");
+      if(busy[t.id]) return; busy[t.id]=1; act("done", t).then(function(){ busy[t.id]=0; open[t.id]=false; });
+    });
+    row.appendChild(ck);
+    var head = el("button","head"); head.type="button"; head.setAttribute("aria-expanded", open[t.id]?"true":"false");
+    head.appendChild(el("div","num", n));
+    var mid = el("div");
+    mid.appendChild(el("div","title", t.title));
+    var meta = el("div","meta");
+    if(t.when) meta.appendChild(el("span","chip when", t.when));
+    if(t.minutes) meta.appendChild(el("span","chip", t.minutes+" min"));
+    if(t.tag) meta.appendChild(el("span","chip", t.tag));
+    var pl = prepLabel(t.prep); meta.appendChild(el("span","chip "+pl[1], pl[0]));
+    mid.appendChild(meta);
+    head.appendChild(mid);
+    head.appendChild(el("div","caret","›"));
+    head.addEventListener("click", function(){ open[t.id]=!open[t.id]; if(open[t.id]) track("open_task"); render(true); });
+    row.appendChild(head);
+    card.appendChild(row);
+
+    if(pend){
+      var pr = el("div","pendingrow");
+      pr.appendChild(el("span",null, PENDMSG[pend]));
+      var ub = el("button","btn small","Undo"); ub.type="button";
+      ub.addEventListener("click", function(){ undo(pend, t); });
+      pr.appendChild(ub);
+      card.appendChild(pr);
+    }
+
+    var body = el("div","body");
+    if(placesOf(t).length){
+      var pr2=el("p","why"); pr2.appendChild(document.createTextNode("Map: "));
+      placesOf(t).forEach(function(pl,ix){ if(ix) pr2.appendChild(document.createTextNode(" · ")); pr2.appendChild(mapLink(pl, String(pl.name))); });
+      body.appendChild(pr2);
+    }
+    if(t.doneMeans){
+      var dm = el("div","donemeans"); dm.appendChild(el("div","lbl","Done means")); dm.appendChild(withPlaces("p",null,t.doneMeans,t)); body.appendChild(dm);
+    }
+    if(t.why) body.appendChild(el("p","why","Why it's here: "+t.why));
+    var p = t.prep || {};
+    var prep = el("div","prep "+(p.status==="ready"?"ready":""));
+    prep.appendChild(el("div","lbl","Already prepared"));
+    if(p.summary) prep.appendChild(withPlaces("p",null,p.summary,t));
+    if(p.draft && p.draft.text){
+      if(p.draft.label) prep.appendChild(el("div","lbl",p.draft.label));
+      prep.appendChild(el("div","draft",p.draft.text));
+      var cb = el("button","btn small","Copy draft"); cb.type="button";
+      cb.addEventListener("click", function(){
+        track("copy_draft");
+        try{ navigator.clipboard.writeText(p.draft.text).then(function(){ cb.textContent="Copied"; }, function(){ cb.textContent="Select the text to copy"; }); }
+        catch(e){ cb.textContent="Select the text to copy"; }
+      });
+      var cw = el("div","acts"); cw.appendChild(cb); prep.appendChild(cw);
+    }
+    if(Array.isArray(p.links) && p.links.length){
+      var lk = el("div","links");
+      p.links.forEach(function(l){ var u=safeUrl(l && l.url); if(!u) return; u=gmailFix(u); var a=el("a","link", l.label||"Open"); a.href=u; a.target="_blank"; a.rel="noopener noreferrer"; a.addEventListener("click", function(){ track("open_link"); }); lk.appendChild(a); });
+      if(lk.childNodes.length) prep.appendChild(lk);
+      p.links.forEach(function(l){
+        var tid = gmailThreadId(l && l.url); if(!tid) return;
+        var rb=el("button","btn small primary", mailOpen[tid] ? "Hide email" : "Read it here: "+(l.label||"email")); rb.type="button";
+        rb.addEventListener("click", function(){ mailOpen[tid]=!mailOpen[tid]; if(mailOpen[tid] && !mailData[tid]) loadMail(tid); else render(true); });
+        var rw=el("div","acts"); rw.appendChild(rb); prep.appendChild(rw);
+        if(mailOpen[tid]) prep.appendChild(mailNode(tid));
+      });
+      p.links.forEach(function(l){
+        if(!l || !l.search) return;
+        var fr=el("div","find"); fr.appendChild(el("span",null,"If the link opens your inbox, search Gmail for: "));
+        fr.appendChild(el("strong",null,String(l.search)));
+        var fb=el("button","btn small","Copy search"); fb.type="button";
+        fb.addEventListener("click", function(){ track("copy_search"); try{ navigator.clipboard.writeText(String(l.search)).then(function(){ fb.textContent="Copied"; }, function(){ fb.textContent="Select the text to copy"; }); }catch(e){ fb.textContent="Select the text to copy"; } });
+        fr.appendChild(fb); prep.appendChild(fr);
+      });
+    }
+    if(p.missing) prep.appendChild(withPlaces("p","missing",p.missing,t,"Still needs you: "));
+    if(!p.summary && !p.draft && !(p.links&&p.links.length) && !p.missing) prep.appendChild(el("p","missing","Nothing prepared yet for this one."));
+    body.appendChild(prep);
+
+    if(Array.isArray(t.notes) && t.notes.length){
+      var nt = el("div","notes"); t.notes.forEach(function(x){ nt.appendChild(withPlaces("p",null,x,t)); }); body.appendChild(nt);
+    }
+
+    var mk = function(label, cls, type){
+      var b = el("button", cls, label); b.type="button"; b.disabled=!!pend;
+      b.addEventListener("click", function(){ if(busy[t.id]) return; busy[t.id]=1; act(type, t).then(function(){ busy[t.id]=0; if(STRIKE[type]) open[t.id]=false; }); });
+      return b;
+    };
+    var groups = el("div","actgroups");
+    var grp = function(label){ var g=el("div","actgroup"); g.appendChild(el("div","lbl",label)); var a=el("div","acts"); g.appendChild(a); groups.appendChild(g); return a; };
+    var acts = grp("Move it forward"), actsOff = grp("Off my list"), acts2 = grp("Fix it");
+    acts.appendChild(mk("Done","btn go","done"));
+    actsOff.appendChild(mk("Not today","btn off","notnow"));
+    acts.appendChild(mk("Make it smaller","btn go-soft","smaller"));
+    actsOff.appendChild(mk("Waiting on someone","btn off","waiting"));
+    actsOff.appendChild(mk("Never again","btn off","never"));
+    acts2.appendChild(mk("This is wrong","btn fix","wrong"));
+    var tb = el("button","btn fix","Tell Anchor"); tb.type="button";
+    tb.addEventListener("click", function(){ tellOpen[t.id]=!tellOpen[t.id]; if(tellOpen[t.id]) track("tell_open"); render(true); });
+    acts2.appendChild(tb);
+    body.appendChild(groups);
+
+    var tell = el("div","tell"+(tellOpen[t.id]?" show":""));
+    var ta = el("textarea"); ta.id="note-"+t.id; ta.placeholder="Change it, add context, or say what's wrong with it."; ta.value=drafts[t.id]||"";
+    ta.setAttribute("aria-label","Note to Anchor about this task");
+    ta.addEventListener("input", function(){ drafts[t.id]=ta.value; });
+    ta.addEventListener("blur", function(){ if(dirty){ dirty=false; setTimeout(function(){ render(true); },0); } });
+    var sb = el("button","btn small primary","Send to Anchor"); sb.type="button";
+    sb.addEventListener("click", function(){
+      var v=(drafts[t.id]||"").trim(); if(!v) return;
+      act("note", t, v).then(function(ok){ if(ok){ drafts[t.id]=""; sentNote[t.id]=true; tellOpen[t.id]=false; render(true); } });
+    });
+    tell.appendChild(ta); var sw=el("div","acts"); sw.appendChild(sb); tell.appendChild(sw);
+    body.appendChild(tell);
+    if(sentNote[t.id]) body.appendChild(el("div","sent","Note sent. Anchor reads it on its next run."));
+
+    card.appendChild(body);
+    return card;
+  }
+
+  function render(force){
+    if(!force && typing()){ dirty=true; return; }
+    var nowBox=$("now"), nextBox=$("next"), todayBox=$("today"), empty=$("empty");
+    nowBox.textContent=""; nextBox.textContent=""; todayBox.textContent="";
+    $("quickBtn").setAttribute("aria-pressed", quickOnly?"true":"false");
+    $("readyBtn").setAttribute("aria-pressed", readyOnly?"true":"false");
+
+    if(!list){
+      $("nowSec").hidden=true; $("nextSec").hidden=true; $("todaySec").hidden=true; $("doneSec").hidden=true;
+      empty.hidden=!listSeen;
+      empty.textContent="Anchor hasn't written a list here yet. It fills this page on its next run.";
+      renderQueue(); return;
+    }
+    empty.hidden=true;
+    renderFresh();
+    var mp=$("modePill");
+    if(list.mode && list.mode!=="Normal"){ mp.hidden=false; mp.textContent=list.mode+" day"; } else mp.hidden=true;
+
+    var tasks = Array.isArray(list.tasks) ? list.tasks.filter(function(t){ return t && t.id && t.title; }) : [];
+    var isStruck = function(t){ var k=pendingOf(t); return !!(k && STRIKE[k]); };
+    var n=0;
+    var shown = tasks.map(function(t){ return {t:t, n: t.section==="today" ? "" : (++n)}; });
+    if(readyOnly) shown = shown.filter(function(x){ return x.t.prep && x.t.prep.status==="ready"; });
+    if(quickOnly) shown = shown.filter(function(x){ return x.t.section!=="today" && x.t.minutes && x.t.minutes<=5 && x.t.prep && x.t.prep.status==="ready" && !isStruck(x.t); });
+    if(focusMode){
+      var first = shown.filter(function(x){ return x.t.section!=="today" && !isStruck(x.t); })[0];
+      shown = first ? [first] : [];
+      if(first) open[first.t.id]=true;
+    }
+    var nNow=0, nNext=0, nToday=0;
+    shown.forEach(function(x){
+      var node = taskNode(x.t, x.n);
+      if(x.t.section==="today"){ todayBox.appendChild(node); nToday++; }
+      else if(x.t.section==="now"){ nowBox.appendChild(node); nNow++; } else { nextBox.appendChild(node); nNext++; }
+    });
+    $("nowSec").hidden = nNow===0; $("nextSec").hidden = nNext===0; $("todaySec").hidden = nToday===0;
+    if(nNow+nNext+nToday===0){
+      empty.hidden=false;
+      empty.textContent = focusMode ? "Nothing left waiting on this list. Anchor refills it on its next run."
+        : (quickOnly ? "No quick wins right now: nothing of 5 minutes or less is fully prepared."
+        : (readyOnly ? "Nothing on the list is fully prepared right now." : "Your list is empty. Anchor refills it on its next run."));
+    }
+    var dt = list.doneToday;
+    if(dt && String(dt).trim()){ $("doneSec").hidden=false; $("doneToday").textContent=String(dt); } else $("doneSec").hidden=true;
+    renderQueue();
+  }
+
+  function localNow(){
+    try{
+      var parts = new Intl.DateTimeFormat("en-US",{timeZone:TIME_ZONE,hour12:false,hour:"2-digit",minute:"2-digit"}).formatToParts(new Date());
+      var h=0,m=0; parts.forEach(function(x){ if(x.type==="hour") h=parseInt(x.value,10)%24; if(x.type==="minute") m=parseInt(x.value,10); });
+      return h*60+m;
+    }catch(e){ return null; }
+  }
+  function hourText(h){ var hh = h%12===0 ? 12 : h%12; return hh+":"+(RUN_MINUTE<10?"0":"")+RUN_MINUTE+" "+(h>=12?"PM":"AM"); }
+  function nextRunText(){
+    var now = localNow(); if(now==null || !RUN_HOURS.length) return "";
+    for(var i=0;i<RUN_HOURS.length;i++){ var h=RUN_HOURS[i]; if(h*60+RUN_MINUTE > now) return "Next run about "+hourText(h)+"."; }
+    return "Next run about "+hourText(RUN_HOURS[0])+".";
+  }
+  function ago(ms){
+    var m = Math.max(0, Math.round(ms/60000));
+    if(m<1) return "just now";
+    if(m<60) return m+" min ago";
+    var h=Math.floor(m/60), r=m%60;
+    if(h<24) return h+" h"+(r? " "+r+" min":"")+" ago";
+    return Math.floor(h/24)+" d ago";
+  }
+  function renderFresh(){
+    var f=$("fresh"); if(!list){ f.hidden=true; return; }
+    var t = list.updatedIso ? Date.parse(list.updatedIso) : NaN;
+    var stamp = list.updated ? "Updated "+list.updated : "";
+    if(!isNaN(t)) stamp += (stamp?", ":"Updated ")+ago(Date.now()-t);
+    $("stamp").textContent = stamp;
+    var bits=[], warn=false, now=localNow();
+    var first = RUN_HOURS.length ? RUN_HOURS[0]*60+RUN_MINUTE+30 : 6*60+30, last = RUN_HOURS.length ? RUN_HOURS[RUN_HOURS.length-1]*60+RUN_MINUTE+30 : 22*60+30;
+    if(list.notice){ bits.push(String(list.notice)); warn=true; }
+    if(!isNaN(t) && Date.now()-t > 150*60000 && now!=null && now>=first && now<=last){
+      bits.push("Anchor may have missed a run, so this could be out of date. Tap Refresh list."); warn=true;
+    } else { var nr=nextRunText(); if(nr) bits.push(nr); }
+    f.hidden = bits.length===0; f.textContent = bits.join(" "); f.className="fresh"+(warn?" warn":"");
+  }
+  function clock(iso){ try{ return new Date(iso).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}); }catch(e){ return ""; } }
+  function renderRefresh(){
+    var b=$("refreshBtn"), n=$("refreshNote");
+    var at = refreshState && refreshState.requestedAt ? Date.parse(refreshState.requestedAt) : 0;
+    var waiting = at && (Date.now()-at < COOLDOWN) && list && refreshState.listStamp === (list.updated||"");
+    b.disabled = refreshing || !!waiting;
+    b.textContent = refreshing ? "Asking Anchor…" : (waiting ? "Refresh requested" : "Refresh list");
+    var msg = refreshMsg, warn = refreshWarn;
+    if(!msg && waiting) msg = "Asked Anchor for a fresh list at "+clock(refreshState.requestedAt)+". It takes a few minutes, and this page updates by itself.";
+    n.hidden = !msg; n.textContent = msg||""; n.className = "status"+(warn?" warn":"");
+  }
+  function refreshFail(code){
+    var m;
+    if(code==="needs_reauth" || code==="server_not_connected" || code==="selection_required") m="The refresh button needs the Claude Code Remote connector. Check it in Claude's connector settings, then try again.";
+    else if(code==="approval_required" || code==="not_in_manifest" || code==="consent_required") m="Refresh needs your OK the first time. Tap Refresh list again and allow it when Claude asks.";
+    else if(code==="blocked_by_policy" || code==="not_granted" || code==="capability_disabled" || code==="capability_removed" || code==="held_export") m="Refresh isn't available in this view. In a Claude chat, say \"run anchor\" instead.";
+    else if(code==="server_unavailable" || code==="upstream_error") m="Couldn't confirm the refresh. Give it a few minutes before trying again, in case it did start.";
+    else m="The refresh didn't start ("+code+"). In a Claude chat, say \"run anchor\" instead.";
+    refreshMsg=m; refreshWarn=true; renderRefresh();
+  }
+  function requestRefresh(){
+    if(refreshing) return;
+    track("refresh");
+    if(!/^trig_/.test(ANCHOR_TASK)){ refreshFail("not_set_up: put your Anchor task id in the page's settings"); return; }
+    refreshing=true; refreshMsg=""; refreshWarn=false; renderRefresh();
+    window.claude.use("mcp").then(function(mcp){
+      if(!mcp){ refreshing=false; refreshFail("capability_disabled"); return; }
+      return mcp.callTool("Claude Code Remote","fire_trigger",{ trigger_id: ANCHOR_TASK, text: "Manual refresh asked for from the Top 10 page. Do a full run now and update the page." }).then(function(){
+        refreshing=false;
+        var st={ requestedAt: nowIso(), listStamp: (list && list.updated) || "" };
+        refreshState=st; renderRefresh();
+        if(db) db.doc("state/refresh").set(st).catch(function(){});
+      }, function(e){ refreshing=false; refreshFail((e && e.code) || "upstream_error"); });
+    }, function(){ refreshing=false; refreshFail("capability_disabled"); });
+  }
+  $("refreshBtn").addEventListener("click", requestRefresh);
+  setInterval(function(){ renderRefresh(); renderFresh(); }, 30000);
+
+  function renderQueue(){
+    renderRefresh();
+    var q=$("queue"); q.textContent="";
+    queued.forEach(function(a){
+      var li=el("li"); var left=el("span",null,a.text); var right=el("small",null,"waiting for Anchor");
+      li.appendChild(left); li.appendChild(right); q.appendChild(li);
+    });
+  }
+
+  $("quickBtn").addEventListener("click", function(){ quickOnly=!quickOnly; track("view_quick"); try{ localStorage.setItem("anchor.quick", quickOnly?"1":"0"); }catch(e){} render(true); });
+  $("readyBtn").addEventListener("click", function(){ readyOnly=!readyOnly; track("view_ready"); try{ localStorage.setItem("anchor.ready", readyOnly?"1":"0"); }catch(e){} render(true); });
+
+  function capture(){
+    var inp=$("capInput"); var v=inp.value.trim(); if(!v) return;
+    $("capBtn").disabled=true;
+    act("capture", null, v).then(function(ok){ $("capBtn").disabled=false; if(ok){ inp.value=""; } });
+  }
+  $("capBtn").addEventListener("click", capture);
+  $("capInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); capture(); } });
+
+  render(true);
+
+  var timer = setTimeout(function(){ setStatus(list ? "This list may be out of date. Still trying to reach it." : "Can't reach your list yet. Still trying.", true); }, 10000);
+  function settled(){ if(timer){ clearTimeout(timer); timer=null; } setStatus(""); }
+
+  function start(){
+    if(!window.claude || !window.claude.use){ clearTimeout(timer); $("stamp").textContent=""; setStatus("Open this page inside Claude to see your list.", true); return; }
+    window.claude.use("db").then(function(d){
+      if(!d){ clearTimeout(timer); $("stamp").textContent=""; setStatus("Your list isn't available in this view. Sign in to Claude and open the page again.", true); return; }
+      db=d; track("visit");
+      db.doc("state/suggestions").onSnapshot(function(snap){ ideas = snap.exists ? snap.data() : null; renderIdeas(); }, function(){});
+      db.collection("feedback").onSnapshot(function(qs){ var m={}; qs.docs.forEach(function(x){ m[x.id]=x.data()||{}; }); answers=m; renderIdeas(); }, function(){});
+      db.doc("list/current").onSnapshot(function(snap){
+        if(snap.exists){ list=snap.data(); listSeen=true; }
+        else if(!snap.metadata.fromCache){ list=null; listSeen=true; $("stamp").textContent=""; }
+        if(!snap.metadata.fromCache) settled();
+        render(false);
+      }, function(e){ clearTimeout(timer); timer=null; setStatus("Lost the connection to your list ("+(e&&e.code||"error")+"). Reopen the page to reconnect.", true); });
+      db.doc("state/refresh").onSnapshot(function(snap){
+        if(snap.exists){ refreshState=snap.data(); refreshMsg=""; refreshWarn=false; }
+        renderRefresh();
+      }, function(){});
+      db.collection("actions").onSnapshot(function(qs){
+        var m={}, q=[];
+        qs.docs.forEach(function(s){ var a=s.data()||{}; m[s.id]=a; if(a.type==="capture") q.push({text:String(a.text||"")}); });
+        actions=m; queued=q; render(false);
+      }, function(){});
+    }, function(){ clearTimeout(timer); setStatus("Couldn't load your list. Reopen the page to try again.", true); });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

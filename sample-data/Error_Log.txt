@@ -1,0 +1,10 @@
+ERROR LOG: mistakes any agent made. Say "fix my error log" to Claude to go through the OPEN ones.
+Format: ID | date | agent | status (OPEN / FIXED / WON'T FIX), then What happened / Why / Impact / Fix needed / Until fixed.
+====================================================================
+
+ERR-001 | 2026-12-07 | Anchor | OPEN
+What happened: the list said the pottery taster class was tonight (Mon), but it's Wednesday ("bug:" capture, 7:30 AM).
+Why: the confirmation email had two dates (booking date and class date); Anchor took the booking date.
+Impact: a wrong night-before task.
+Fix needed: when an event email has several dates, use the one labeled as the event or class date.
+Until fixed: check event dates against the calendar before writing a night-before task.

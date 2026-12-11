@@ -1,0 +1,4 @@
+GOAL SIGNALS: running evidence for goal certainty. Anchor logs; Goals.txt changes only in monthly reviews.
+====================================================================
+[2026-12-05] [People] signal: frequency 3rd day this week / emotion warm / action went to run club. Felt welcomed.
+[2026-12-06] [Brand] signal: frequency 1st mention / emotion curious / action none. Newsletter idea.

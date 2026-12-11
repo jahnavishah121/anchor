@@ -1,0 +1,13 @@
+GOALS: Riley's goals, with how sure Riley is about each. Anchor ranks the list against this file.
+Certainty: FIRM (decided) · LEANING (probably) · EXPLORING (curious)
+====================================================================
+[People] FIRM: Build a real local circle in Maple Hollow: 3 friends I see every month.
+  - Say yes to small, repeatable things (a weekly group beats a one-off mixer).
+[Health] FIRM: Run a 10K by June.
+[Learning] LEANING: Get to conversational Spanish (trip in the fall).
+[Volunteer] LEANING: Volunteer 2 hours a week.
+[Home] FIRM: Make the apartment feel like home (finish unpacking, fix the small things).
+[Brand] EXPLORING: Write about what I learn building my own AI agents.
+
+LOG
+[2026-11-01] File created from Riley's first conversation with Anchor.

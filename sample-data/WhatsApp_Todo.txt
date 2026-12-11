@@ -1,0 +1,10 @@
+WHATSAPP TO-DO: written by the WhatsApp agent.
+Checked: Sun 06 Dec, 8:45 PM
+====================================================================
+TALKED | Theo (brother) | 2026-12-06 | message
+REPLY | Farah | book club on Sunday | waiting since 06 Dec 6:12 PM | Friend
+PLAN | 2026-12-10 19:00 | Ines | Thursday run club | waiting on you
+NAMES TO CONFIRM | Farah | might be the book club organizer
+
+ALREADY DECIDED (you've handled these; the WhatsApp agent won't flag them again)
+(none yet)

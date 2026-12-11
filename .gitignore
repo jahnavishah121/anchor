@@ -1,0 +1,33 @@
+# Safety net: never commit a real LifeAdmin folder's personal files.
+# (The sample persona lives in sample-data/, which is NOT ignored.)
+/journal.txt
+/Conversations.txt
+/Browsing_Summary.txt
+/Tasks_Inbox.txt
+/Top10.txt
+/Goals.txt
+/Relationships.txt
+/Preferences.txt
+/Parking_Lot.txt
+/Done_Log.txt
+/Idea_Lab.txt
+/Error_Log.txt
+/Events.txt
+/Event_Picks.txt
+/Goal_Signals.txt
+/Sunday_Note.txt
+/.anchor_state.txt
+/*_Todo.txt
+/Daily/
+/Anchor/
+/profile.md
+/PM/
+/Program Manager/
+/Architect/
+/UX Designer/
+/Developer/
+/All-hands/
+/ScreenTime/
+*/journal-handoff/
+*.xlsx
+.DS_Store

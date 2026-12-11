@@ -1,0 +1,21 @@
+BIG LIST: every task from every source. Anchor ranks the whole list each run and picks the Top 10.
+====================================================================
+[People]
+- Call Grandma Mira this evening (10 min). Added Dec 6 (journal). In Top 10 since Dec 7.
+- Tell Ines you're coming to run club on Thursday (1 min). Added Dec 5 (journal). In Top 10 since Dec 6.
+- Reply to Farah on WhatsApp about Sunday's book club (2 min). Added Dec 6 (WhatsApp_Todo).
+- Pottery taster class Wed 9 Dec 6:30 PM: night-before prep task from Tue afternoon; follow-up on Thu.
+[Health]
+- move the dentist appointment, it clashes with the run club (5 min). Added Dec 7 (urgent). In Top 10 since Dec 7.
+- Run 3 km easy (15 min). Weekly, toward the 10K. In Top 10 since Dec 7.
+[Home]
+- Email the landlord about the dripping kitchen tap (3 min). Added Dec 5. In Top 10 since Dec 6.
+- Renew the car registration (ugh task, Dec 6). Cut to: open the renewal page (2 min). In Top 10 since Dec 7.
+  Later steps: 2. find the insurance card · 3. pay online (10 min)
+- Hang the two framed prints in the hallway (15 min). Added Nov 28. In Top 10 since Dec 7.
+[Learning]
+- One 10-minute Spanish lesson (10 min). Recurring. In Top 10 since Dec 7.
+[Volunteer]
+- Sign up for Saturday's beach clean-up (5 min). Added Dec 5. In Top 10 since Dec 6.
+[Brand]
+- (Idea Lab: newsletter about building my own agents, cooling off until Dec 13.)

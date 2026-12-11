@@ -1,0 +1,32 @@
+ANCHOR · Updated Mon 7 Dec, 7:53 AM
+MODE: Normal
+
+== DO NOW ==
+1. move the dentist appointment, it clashes with the run club: call Maple Hollow Dental (5 min) [Health]
+   Done means: new time booked, any day that isn't Thursday evening.
+   Research: Maple Hollow Dental, (207) 555-0142, phones open 8 AM.
+2. Email the landlord about the dripping kitchen tap (3 min) [Home]
+   Done means: email sent with one photo.
+3. Tell Ines you're coming to run club on Thursday (1 min) [People]
+   Done means: message sent.
+
+== UP NEXT ==
+4. Call Grandma Mira this evening (10 min) [People]
+   Done means: you talked, even for 5 minutes.
+5. Sign up for Saturday's beach clean-up, 9-11 AM at Willow Shore (5 min) [Volunteer]
+   Done means: signed up, or decided to skip this week (both fine).
+   Research: sign-up form at https://example.com/beach-cleanup
+6. Renew the car registration: just open the renewal page (2 min) [Home]
+   Done means: the page is open and you know which document it asks for. That's all.
+   Research: https://example.com/dmv-renewal asks for the plate number and insurance card.
+7. Do one 10-minute Spanish lesson (10 min) [Learning]
+   Done means: one lesson, any app.
+8. Hang the two framed prints in the hallway (15 min) [Home]
+   Done means: both on the wall, even if not perfectly level.
+9. Run 3 km easy, any route (15 min) [Health]
+   Done means: you ran, any pace.
+10. Quick Q: who is Farah? A close friend · B friend · C professional · D acquaintance · E family · F skip (10 sec) [People]
+   Came up: WhatsApp: asked about the book club on Sunday (6 Dec)
+   Answer: double-tap "Farah: B"
+
+To mark done: double-tap and say "done: <task>".
