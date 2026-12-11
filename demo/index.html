@@ -696,19 +696,6 @@ footer{color:var(--soft);font-size:13.5px}
   // ---- Demo: an in-memory stand-in for the page's database (nothing leaves the browser) ----
   var DEMO_TASKS = [
  {
-  "id": "planning-call",
-  "section": "today",
-  "when": "6:30 PM",
-  "title": "Meetup planning call with Robin",
-  "tag": "Community",
-  "doneMeans": "You joined the call.",
-  "why": "On your calendar (invite from Robin, Mon).",
-  "prep": {
-   "status": "ready",
-   "summary": "Agenda is in the invite: January room, speakers, sign-up link. You already have answers for the first two (tasks 1 and 9)."
-  }
- },
- {
   "id": "book-room",
   "section": "now",
   "minutes": 5,
@@ -899,6 +886,7 @@ footer{color:var(--soft);font-size:13.5px}
              updatedIso: d.toISOString(), mode:"Normal", tasks: JSON.parse(JSON.stringify(DEMO_TASKS)),
              doneToday: "Sent Robin the meetup agenda, watched lesson 3 of the course",
              upcoming: [
+               { day: "Today", items: [ { when: "6:30 PM", title: "Meetup planning call with Robin", note: "Agenda: January room, speakers, sign-up link" } ] },
                { day: "Tomorrow", items: [ { when: "8:00 AM", title: "Coffee with Sam", note: "Bring the February speaker question" },
                                            { when: "7:00 PM", title: "Book club" } ] },
                { day: "Saturday", items: [ { when: "10:00 AM", title: "Teach the digital-skills class at the library", note: "Handouts in your bag (task 9)" } ] }
