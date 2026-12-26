@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DemoMaker · Demo</title>
+<meta name="claude:search" content="A clickable demo of DemoMaker, a tool that turns one part of a product into a short demo video. Visitors pick a part and a reason, get a script, edit it, make tall slides with phone screens, hear the lines read aloud, play the video and get a suggested LinkedIn post. Everything uses a made-up plant-care app called Windowsill, and nothing is saved or sent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one narrow column of step cards, each opening when the step before it is done; slides are tall 4:5 cards. */
+  --bg:#e8effb; --surface:#ffffff; --ink:#1b1c2b; --soft:#53597a; --line:#d3ddef;
+  --accent:#2f62d6; --accent-wash:#dfe8fc; --ready:#1f7a55; --ready-wash:#e2f3ea; --quiet:#e9eef8;
+  --display:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --bg:#0a1528; --surface:#12203a; --ink:#e9e9f2; --soft:#a4aecb; --line:#253a61; --accent:#6ea1ff; --accent-wash:#19315c; --ready:#6fd3a5; --ready-wash:#143326; --quiet:#1c2d4c; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --bg:#0a1528; --surface:#12203a; --ink:#e9e9f2; --soft:#a4aecb; --line:#253a61; --accent:#6ea1ff; --accent-wash:#19315c; --ready:#6fd3a5; --ready-wash:#143326; --quiet:#1c2d4c; color-scheme:dark; }
+*{box-sizing:border-box}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:18px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* shared pieces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.card>h2{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:-.01em;margin:0;line-height:1.15;text-wrap:balance}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.lbl{font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+.why{margin:0;font-size:14.5px;color:var(--soft)}
+.field{display:flex;flex-direction:column;gap:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 14px;font-weight:600;font-size:15px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.small{padding:5px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+textarea{min-height:52px;resize:vertical}
+.fb{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.tip{font-size:13.5px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header.top{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.02em;margin:0;line-height:1.05}
+h1 span{color:var(--accent)}
+.stamp{font-size:13px;font-weight:600;color:var(--soft);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px}
+.lede{margin:0;font-size:17px;max-width:60ch}
+.hero{display:grid;grid-template-columns:1fr;gap:14px;align-items:center}
+.hero .slide-box{max-width:230px}
+@media (min-width:600px){ .hero{grid-template-columns:1fr 200px} .hero .slide-box{max-width:none} }
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+ol.steps li{font-size:13.5px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--soft);background:var(--surface)}
+ol.steps li.now{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+ol.steps li.done{background:var(--ready-wash);border-color:transparent;color:var(--ready)}
+</style>
+<header class="top">
+  <div class="brand"><h1>DemoMaker<span>.</span> Demo</h1><span class="stamp">Made-up content</span></div>
+  <div class="hero">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="lede">DemoMaker turns one part of a product into a short demo video, with a script, tall slides and a post to go with it. Try every step here.</p>
+      <p class="why">This demo uses Windowsill, a made-up plant-care app. Its answers are prepared in advance, and nothing you do here is saved or sent anywhere.</p>
+      <ol class="steps" id="steps" aria-label="Steps"></ol>
+    </div>
+    <div id="heroSlide" aria-hidden="true"></div>
+  </div>
+</header>
+
+<style>
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:560px){ .two{grid-template-columns:1fr 1fr} }
+</style>
+<section class="card" id="pick" aria-labelledby="pickH">
+  <div class="eyebrow">Step 1</div>
+  <h2 id="pickH">Pick the part to show, and why</h2>
+  <div class="two">
+    <div class="field"><label class="lbl" for="part">Which part of Windowsill?</label>
+      <select id="part"><option value="water">Watering plan</option><option value="doctor" disabled>Plant doctor (not in this demo)</option><option value="rooms" disabled>Rooms (not in this demo)</option></select></div>
+    <div class="field"><label class="lbl" for="reason">Why are you making this demo?</label>
+      <select id="reason"></select></div>
+  </div>
+  <div class="acts"><button class="btn primary" id="write" type="button">Write the demo</button><span class="why" id="writeSay" role="status"></span></div>
+</section>
+
+<style>
+.scene{display:flex;flex-direction:column;gap:4px}
+.scene+.scene{border-top:1px solid var(--line);padding-top:8px}
+#lines{display:flex;flex-direction:column;gap:8px}
+</style>
+<section class="card" id="script" aria-labelledby="scriptH" hidden>
+  <div class="eyebrow">Step 2</div>
+  <h2 id="scriptH">The script, scene by scene</h2>
+  <p class="why">Change any line by typing in it. Each line becomes one slide.</p>
+  <div id="lines"></div>
+  <div class="fb">
+    <label class="lbl" for="flowFb">Change the flow, in plain words</label>
+    <textarea id="flowFb" placeholder="For example: make it shorter, or start with the one tap"></textarea>
+    <div class="acts"><button class="btn small" id="flowBtn" type="button">Change the flow</button><span class="why" id="flowSay" role="status"></span></div>
+  </div>
+  <div class="acts"><button class="btn primary" id="makeSlides" type="button">Make the video slides</button><span class="why" id="slidesSay" role="status"></span></div>
+</section>
+
+<style>
+/* A slide is one fixed visual world, the same in light and dark: cream paper, navy ink, one amber word. */
+.slide-box{container-type:inline-size;width:100%}
+.slide{aspect-ratio:4/5;background:#f5f4ee;color:#1b1c2b;border:1px solid #dcd9cd;border-radius:3.4cqw;overflow:hidden;display:flex;flex-direction:column;padding:8cqw 8cqw 0}
+.s-tag{font:700 3.3cqw/1 var(--body);letter-spacing:.05em;text-transform:uppercase;color:#b9770a}
+.s-head{font:700 8.2cqw/1.06 var(--display);letter-spacing:-.02em;margin-top:3.2cqw;text-wrap:balance}
+.s-head em{font-style:normal;color:#f2a516}
+.s-sub{font:400 3.9cqw/1.3 var(--body);color:#565a75;margin-top:2.6cqw}
+.s-phone{margin:5cqw auto 0;width:60cqw;flex:1;min-height:0;background:#eef5ee;border:1.7cqw solid #14162b;border-bottom:0;border-radius:8cqw 8cqw 0 0;overflow:hidden;font-size:2.5cqw;line-height:1.3;color:#173322;padding:3.2em 2.2em 0;display:flex;flex-direction:column;gap:1.3em}
+.s-pic{margin:3cqw -8cqw 0;flex:1;min-height:0;display:flex}
+.s-pic svg{width:100%;height:100%;display:block}
+/* Windowsill, the made-up app on the phone */
+.w-bar{display:flex;justify-content:space-between;align-items:baseline;gap:1em}
+.w-bar b{font:700 1.9em/1 var(--display);letter-spacing:-.02em}
+.w-bar span{font-size:1.05em;color:#4c6a57}
+.w-row{background:#fff;border:.08em solid #d5e4d6;border-radius:1em;padding:.9em 1em;display:flex;align-items:center;gap:.9em}
+.w-row i{width:2.2em;height:2.2em;border-radius:50%;flex:none;background:#bfe3c8}
+.w-row i.b{background:#9fd6ad}.w-row i.f{background:#c9e6b3}.w-row i.m{background:#8fcfa6}.w-row i.s{background:#d6e9a8}
+.w-row div{flex:1;min-width:0;display:flex;flex-direction:column}
+.w-row b{font-size:1.2em;font-weight:600}
+.w-row small{font-size:.95em;color:#4c6a57}
+.w-pill{font-size:.95em;font-weight:600;border-radius:99em;padding:.25em .8em;background:#e6efe7;color:#2c5a3e;white-space:nowrap}
+.w-pill.due{background:#fbe6b5;color:#7a4d00}
+.w-btn{align-self:flex-start;background:#1f6e46;color:#fff;font-weight:600;font-size:1.15em;border-radius:.8em;padding:.65em 1.1em;white-space:nowrap}
+.w-btn.sm{font-size:1em;padding:.45em .8em}
+.w-btn.ghost{background:#e6efe7;color:#2c5a3e}
+.ring{outline:.32em solid #f2a516;outline-offset:.28em;margin:.3em 0 .3em .3em}
+.w-sec{font-size:.95em;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#4c6a57;margin-top:.3em}
+.w-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:.7em}
+.w-facts div{background:#fff;border:.08em solid #d5e4d6;border-radius:.9em;padding:.7em .8em;display:flex;flex-direction:column}
+.w-facts small{font-size:.9em;color:#4c6a57}
+.w-facts b{font-size:1.05em;font-weight:600}
+.w-box{background:#fff;border:.08em solid #d5e4d6;border-radius:1em;padding:1em;display:flex;flex-direction:column;gap:.6em}
+.w-box small{font-size:.95em;color:#4c6a57}
+.w-box b{font:700 1.6em/1.1 var(--display);letter-spacing:-.01em}
+.w-week{display:grid;grid-template-columns:repeat(7,1fr);gap:.4em;text-align:center;font-size:.95em;color:#4c6a57}
+.w-week span{display:flex;flex-direction:column;align-items:center;gap:.35em}
+.w-week span::after{content:"";width:1.3em;height:1.3em;border-radius:50%;background:#e6efe7}
+.w-week span.on::after{background:#1f6e46}
+.w-note{font-size:1em;color:#4c6a57}
+.w-pill.ok{background:#cdeed9;color:#17603c}
+
+#stageWrap{display:flex;flex-direction:column;gap:10px;align-items:center}
+#stage{width:100%;max-width:400px}
+#count{font-size:13.5px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+#say{font-size:16px;text-align:center;max-width:46ch;min-height:2.9em}
+.bar{width:100%;max-width:400px;height:6px;border-radius:99px;background:var(--quiet);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+</style>
+<section class="card" id="slides" aria-labelledby="slidesH" hidden>
+  <div class="eyebrow">Step 3</div>
+  <h2 id="slidesH">Tall slides, with the real screen on each</h2>
+  <p class="why">Every slide has a headline and the screen for its scene. A scene with no screen gets a picture. In your own copy the screens are your product's real screens, with your text swapped for sample text.</p>
+  <div id="stageWrap">
+    <div id="stage"></div>
+    <div class="bar" id="bar" hidden><i id="barFill"></i></div>
+    <div id="count" role="status"></div>
+    <div id="say"></div>
+    <div class="acts" id="nav"><button class="btn small" id="back" type="button">Back</button><button class="btn small" id="next" type="button">Next slide</button></div>
+    <div class="acts" id="playActs" hidden><button class="btn small" id="stop" type="button">Stop</button><span class="why" id="playSay" role="status"></span></div>
+  </div>
+  <div class="fb" id="slideFbBox">
+    <label class="lbl" for="slideFb" id="slideFbLbl">Feedback on this slide</label>
+    <textarea id="slideFb" placeholder="For example: a stronger headline, or show the screen after the tap"></textarea>
+    <div class="acts"><button class="btn small" id="slideBtn" type="button">Change this slide</button><span class="why" id="slideSay" role="status"></span></div>
+  </div>
+  <div class="acts" id="voiceOpenRow"><button class="btn primary" id="openVoice" type="button">Record with my voice</button></div>
+</section>
+
+<style>
+.vline{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.vline+.vline{border-top:1px solid var(--line);padding-top:8px}
+.vline p{margin:0;flex:1}
+#vlines{display:flex;flex-direction:column;gap:8px}
+</style>
+<section class="card" id="voice" aria-labelledby="voiceH" hidden>
+  <div class="eyebrow">Step 4</div>
+  <h2 id="voiceH">Your voice, one line at a time</h2>
+  <p class="why">First read the script you will speak and approve it. In your own copy you then record each line with your microphone, and record any line again until it sounds right. This demo cannot use a microphone, so a computer voice reads the lines instead.</p>
+  <div id="vlines"></div>
+  <div class="acts"><button class="btn primary" id="approve" type="button">Approve this script</button><button class="btn primary" id="makeVideo" type="button" hidden>Make the video</button><span class="why" id="voiceSay" role="status"></span></div>
+</section>
+
+<style>
+#postText{min-height:120px}
+.links{display:flex;flex-direction:column;gap:4px;font-size:14.5px}
+.links b{font-weight:600}
+</style>
+<section class="card" id="post" aria-labelledby="postH" hidden>
+  <div class="eyebrow">Step 5</div>
+  <h2 id="postH">The video, and a post to go with it</h2>
+  <p class="why" id="videoNote">In your own copy the video is saved to your computer as a file, with your voice. Here it only plays on the slides above.</p>
+  <div class="field"><label class="lbl" for="postText">Suggested LinkedIn post</label><textarea id="postText"></textarea></div>
+  <div class="acts"><button class="btn small primary" id="copy" type="button">Copy post</button><button class="btn small" id="again" type="button">Play the video again</button><span class="why" id="copySay" role="status"></span></div>
+  <div class="fb">
+    <label class="lbl" for="postFb">Feedback on the post</label>
+    <textarea id="postFb" placeholder="For example: make it shorter, or open with a different line"></textarea>
+    <div class="acts"><button class="btn small" id="postBtn" type="button">Change the post</button><span class="why" id="postSay" role="status"></span></div>
+  </div>
+  <div class="links"><span class="lbl">The two links in the post</span><span><b>Clickable sample prototype:</b> a page like this one, made for the part you showed.</span><span><b>Public GitHub:</b> where that sample's code lives. Both links in this demo are examples.</span></div>
+</section>
+
+<style>
+footer{display:flex;flex-direction:column;gap:10px;color:var(--soft);font-size:14.5px}
+footer p{margin:0;max-width:64ch}
+</style>
+<footer>
+  <div class="acts"><button class="btn small" id="reset" type="button">Start over</button></div>
+  <p>Demo with made-up content. Windowsill is not a real app, and the people and plants in it are invented. Nothing here is saved or sent anywhere.</p>
+  <p>The answers in this demo are prepared in advance, so it reacts to a few kinds of feedback only. In your own copy, the script, the slides and the post are written for your product, and you stay in charge of every line.</p>
+</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){ return document.getElementById(id); };
+  var el=function(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; };
+  var PREP=" This demo answers from a few prepared changes.";
+
+  /* ---------- content: all of it made up ---------- */
+  var REASONS=[
+    { id:"post", name:"A LinkedIn post for product managers" },
+    { id:"team", name:"Show my team what shipped" },
+    { id:"customer", name:"Walk a new customer through it" }
+  ];
+  var ORDER=["s1","s2","s3","s4","s5","s6"];
+  var SCENES={
+    s1:{ by:{ post:"Every plant I owned ended the same way. I forgot to water it, or I watered it twice.",
+              team:"Team, this is the watering plan we shipped this month. It began with a lot of sad basil.",
+              customer:"Welcome to Windowsill. If a busy week has ever cost you a plant, this part is for you." } },
+    s2:{ line:"The watering plan starts with the plants you own. You add each one and say which window it sits in.", tight:"It starts with your own plants. Add each one, with its window." },
+    s3:{ line:"Every plant gets its own rhythm, worked out from its light, its pot and the season.", tight:"Each plant gets its own rhythm, from light, pot and season." },
+    s4:{ line:"Each morning you see who is thirsty. One tap marks a plant as watered, and the plan moves on by itself.", tight:"Each morning you see who is thirsty. One tap, and the plan moves on." },
+    s5:{ line:"Going away? Share the plan, and a friend sees what to water and when." },
+    s6:{ by:{ post:"It took three weeks to build. My lesson as a product manager: the best feature asks for one tap.",
+              team:"Thank you to everyone who tested it at home. A lot of plants are alive because of you.",
+              customer:"Add your first plant now. It takes less than a minute." } }
+  };
+  var SLIDES={
+    s1:{ tag:"The problem", head:"Good plants, forgotten", hl:"forgotten", sub:"A busy week is all it takes.", pic:"wilt",
+         alt:{ head:"It was never the plant's fault", hl:"never", sub:"The plan was missing, not the care." } },
+    s2:{ tag:"Step one", head:"Start with your own plants", hl:"your own", sub:"Each one knows its window.", screen:"plants",
+         alt:{ head:"Your plants, in one list", hl:"one list", sub:"Add each one once." } },
+    s3:{ tag:"Step two", head:"Every plant gets its rhythm", hl:"rhythm", sub:"From its light, its pot and the season.", screen:"rhythm",
+         alt:{ head:"A rhythm for every pot", hl:"every pot", sub:"Worked out for you, plant by plant." } },
+    s4:{ tag:"Step three", head:"One tap, and it moves on", hl:"One tap", sub:"The plan updates by itself.", screen:"today", screen2:"todayDone",
+         alt:{ head:"Watered in one tap", hl:"one tap", sub:"Then the next plant is up." } },
+    s5:{ tag:"Away mode", head:"A friend takes over", hl:"friend", sub:"They see what to water, and when.", screen:"away",
+         alt:{ head:"Away for a week? Covered.", hl:"Covered.", sub:"Share the plan with one invite." } },
+    s6:{ tag:"The result", head:"Still green, weeks later", hl:"green", sub:"Built in three weeks.", pic:"green",
+         alt:{ head:"One tap a day keeps them alive", hl:"One tap", sub:"The smallest habit that works." } }
+  };
+  var row=function(c, name, where, when, due){ return '<div class="w-row"><i class="'+c+'"></i><div><b>'+name+'</b><small>'+where+'</small></div><span class="w-pill'+(due?' due':'')+'">'+when+'</span></div>'; };
+  var act=function(c, name, where, right){ return '<div class="w-row"><i class="'+c+'"></i><div><b>'+name+'</b><small>'+where+'</small></div>'+right+'</div>'; };
+  var week=function(on){ return '<div class="w-week">'+["M","T","W","T","F","S","S"].map(function(d, i){ return '<span'+(on.indexOf(i)>=0?' class="on"':'')+'>'+d+'</span>'; }).join("")+'</div>'; };
+  var SCREENS={
+    plants:'<div class="w-bar"><b>Windowsill</b><span>4 plants</span></div><div class="w-btn ring">Add a plant</div>'+row("b","Basil","Kitchen window","Today",1)+row("f","Fern","Bathroom shelf","Tomorrow")+row("m","Monstera","Living room","In 3 days")+row("s","Snake plant","Bedroom","In 12 days"),
+    rhythm:'<div class="w-bar"><b>Basil</b><span>Kitchen window</span></div><div class="w-facts"><div><small>Light</small><b>Bright</b></div><div><small>Pot</small><b>Small clay</b></div><div><small>Season</small><b>Summer</b></div></div><div class="w-box"><small>Its rhythm</small><b>Water every 2 days</b>'+week([0,2,4,6])+'</div><div class="w-note">The rhythm slows down by itself in winter.</div>',
+    today:'<div class="w-bar"><b>Today</b><span>2 thirsty</span></div>'+act("b","Basil","Kitchen window",'<span class="w-btn sm ring">Watered</span>')+act("f","Fern","Bathroom shelf",'<span class="w-btn sm ghost">Watered</span>')+'<div class="w-sec">Up next</div>'+row("m","Monstera","Living room","In 3 days")+row("s","Snake plant","Bedroom","In 12 days"),
+    todayDone:'<div class="w-bar"><b>Today</b><span>1 thirsty</span></div>'+act("b","Basil","Next on Sunday",'<span class="w-pill ok ring">Done</span>')+act("f","Fern","Bathroom shelf",'<span class="w-btn sm ghost">Watered</span>')+'<div class="w-sec">Up next</div>'+row("m","Monstera","Living room","In 3 days")+row("s","Snake plant","Bedroom","In 12 days"),
+    away:'<div class="w-bar"><b>Away mode</b><span>14 to 21 July</span></div><div class="w-box"><small>While you are away</small><b>Maya waters for you</b></div><div class="w-btn ring">Send invite</div><div class="w-sec">What Maya sees</div>'+row("b","Tuesday","Basil and Fern","2 plants")+row("b","Thursday","Basil","1 plant")+row("m","Saturday","Basil and Monstera","2 plants")
+  };
+  var pot=function(x, w, fill){ return '<path d="M'+(x-w/2)+' 214h'+w+'l-'+(w*0.16)+' 56h-'+(w*0.68)+'z" fill="'+fill+'"/><rect x="'+(x-w/2-5)+'" y="204" width="'+(w+10)+'" height="14" rx="5" fill="'+fill+'"/>'; };
+  var leaf=function(x, y, rx, ry, rot, fill){ return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" transform="rotate('+rot+' '+x+' '+y+')"/>'; };
+  var room='<rect width="400" height="300" fill="#f5f4ee"/><rect x="60" y="20" width="280" height="190" rx="10" fill="#e3ecf7"/><path d="M200 20v190M60 112h280" stroke="#f5f4ee" stroke-width="8"/><rect x="30" y="268" width="340" height="14" rx="4" fill="#c9b79c"/><rect x="30" y="280" width="340" height="20" fill="#e7dfd0"/>';
+  var PICS={
+    wilt:'<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Drawing of a wilted plant on a windowsill">'+room+pot(200,84,"#c98a5b")+'<path d="M200 206c0-46 6-70 44-84" stroke="#8a8f5a" stroke-width="7" fill="none" stroke-linecap="round"/>'+leaf(252,128,26,11,38,"#a9ad6c")+leaf(226,150,22,9,62,"#b9b77a")+leaf(150,262,20,8,-12,"#c2b47c")+leaf(262,264,18,7,18,"#c2b47c")+'</svg>',
+    green:'<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Drawing of three healthy plants on a windowsill">'+room+'<circle cx="290" cy="66" r="24" fill="#f6c453"/>'+pot(110,70,"#c98a5b")+pot(200,84,"#b97a4e")+pot(294,66,"#d19a6a")+
+      '<path d="M110 206v-56M200 206v-84M294 206v-48" stroke="#2f8f5b" stroke-width="7" stroke-linecap="round"/>'+
+      leaf(90,150,26,11,-34,"#3fa56c")+leaf(132,144,26,11,30,"#55b67c")+leaf(110,126,12,24,0,"#3fa56c")+
+      leaf(172,128,34,13,-40,"#2f8f5b")+leaf(230,122,34,13,36,"#3fa56c")+leaf(200,96,14,30,0,"#55b67c")+leaf(180,170,22,9,-20,"#55b67c")+leaf(222,168,22,9,22,"#2f8f5b")+
+      leaf(276,160,22,9,-36,"#55b67c")+leaf(314,156,22,9,34,"#3fa56c")+leaf(294,140,10,20,0,"#2f8f5b")+'</svg>'
+  };
+  var LINKS="\n\nTry the sample: https://example.com/windowsill\nCode: https://github.com/example/windowsill";
+  var POSTS={
+    post:{ hook:"Every plant I owned ended the same way. I forgot to water it, or I watered it twice.", hook2:"Reminders were never my problem with plants. Knowing when each one is thirsty was.",
+           body:"So we built a watering plan into Windowsill. You add your plants, each one gets its own rhythm, and one tap each morning keeps the plan moving. Going away? A friend takes over with one invite.\n\nIt took three weeks. My lesson as a product manager: the best feature asks for one tap.",
+           short:"We built a watering plan into Windowsill: your plants, a rhythm for each one, and one tap a day. Three weeks of work, and one lesson: the best feature asks for one tap." },
+    team:{ hook:"We shipped the watering plan this month, and it began with a lot of sad basil.", hook2:"This month's release is the one our own windowsills needed.",
+           body:"You add your plants, each one gets its own rhythm, and one tap each morning keeps the plan moving. Away mode lets a friend take over with one invite.\n\nThank you to everyone on the team who tested it at home.",
+           short:"The watering plan is live: your plants, a rhythm for each one, one tap a day, and away mode for trips. Thank you to everyone who tested it at home." },
+    customer:{ hook:"If a busy week has ever cost you a plant, the new watering plan is for you.", hook2:"Your plants now have a plan, and it takes one tap a day.",
+           body:"Add your plants and say which window each one sits in. Windowsill works out a rhythm for every plant and shows you each morning who is thirsty. Going away? Share the plan with a friend.\n\nAdding your first plant takes less than a minute.",
+           short:"New in Windowsill: a watering plan. Add your plants, get a rhythm for each one, and tap once a day. Your first plant takes less than a minute." }
+  };
+
+  /* ---------- state: plain data, kept across a reload of this page ---------- */
+  var fresh=function(){ return { reason:"post", written:false, order:ORDER.slice(), lines:{}, slides:false, at:0, alt:{}, scr:{}, voice:false, ok:"", done:false, post:"", hook2:false, fb:{ flow:"", slide:"", post:"" }, say:{} }; };
+  var state=fresh(), busy={}, play=null;
+  var base=function(id){ var s=SCENES[id]; return s.by ? s.by[state.reason] : s.line; };
+  var sig=function(){ return state.order.map(function(id){ return state.lines[id]; }).join("\n"); };
+  var approved=function(){ return !!state.ok && state.ok===sig(); };
+  var postText=function(short){ var p=POSTS[state.reason]; return (short ? p.short : (state.hook2 ? p.hook2 : p.hook)+"\n\n"+p.body)+LINKS; };
+  var later=function(key, ms, fn){ busy[key]=true; paint(); setTimeout(function(){ delete busy[key]; fn(); paint(); }, ms); };
+
+  /* ---------- slides ---------- */
+  function headInto(h, text, hl){
+    var i=hl ? text.indexOf(hl) : -1; if(i<0){ h.textContent=text; return; }
+    h.appendChild(document.createTextNode(text.slice(0,i))); h.appendChild(el("em","",hl)); h.appendChild(document.createTextNode(text.slice(i+hl.length)));
+  }
+  function slideNode(id, plain){
+    var S=SLIDES[id], w=!plain && state.alt[id] ? S.alt : S, box=el("div","slide-box"), sl=el("div","slide"), h=el("div","s-head");
+    sl.appendChild(el("div","s-tag",S.tag)); headInto(h, w.head, w.hl); sl.appendChild(h); sl.appendChild(el("div","s-sub",w.sub));
+    if(S.pic){ var p=el("div","s-pic"); p.innerHTML=PICS[S.pic]; sl.appendChild(p); }
+    else { var ph=el("div","s-phone"); ph.innerHTML=SCREENS[!plain && state.scr[id] && S.screen2 ? S.screen2 : S.screen]; sl.appendChild(ph); }
+    box.appendChild(sl); return box;
+  }
+
+  /* ---------- the computer voice that stands in for a recording ---------- */
+  var synth=("speechSynthesis" in window) ? window.speechSynthesis : null;
+  // Reads one line aloud. said(true) when the voice starts, said(false) when this browser stays silent.
+  function speakOne(text, said){
+    var done=false, tell=function(v){ if(done) return; done=true; said(v); };
+    if(!synth){ tell(false); return; }
+    try{ synth.cancel(); var u=new SpeechSynthesisUtterance(text); u.onstart=function(){ tell(true); }; u.onerror=function(){ tell(false); }; synth.speak(u); }catch(e){ tell(false); return; }
+    setTimeout(function(){ tell(false); }, 1800);
+  }
+  function stopPlay(finished){
+    if(!play) return; var p=play; play=null; clearTimeout(p.timer); clearInterval(p.tick); try{ if(synth) synth.cancel(); }catch(e){}
+    if(finished){ state.done=true; if(!state.post) state.post=postText(false); state.say.play="That was the whole video."; }
+    else state.say.play="Stopped.";
+    paint(); if(finished){ try{ $("post").scrollIntoView({ block:"start", behavior:"smooth" }); }catch(e){} }
+  }
+  function startPlay(){
+    if(play || !state.slides) return;
+    var ids=state.order.slice(), secs=ids.map(function(id){ return Math.max(2.6, state.lines[id].split(/\s+/).length*0.36+0.8); }), total=secs.reduce(function(a,b){ return a+b; }, 0);
+    var p=play={ i:0, t0:Date.now(), total:total, voiced:false, timer:null, tick:null };
+    var show=function(i){ if(play!==p) return; p.i=i; state.at=i; paintStage(); };
+    var timed=function(i){ if(play!==p) return; if(i>=ids.length){ stopPlay(true); return; } show(i); p.timer=setTimeout(function(){ timed(i+1); }, secs[i]*1000); };
+    delete state.say.play; delete state.say.slide; state.at=0;
+    if(synth){
+      try{
+        synth.cancel();
+        ids.forEach(function(id, i){
+          var u=new SpeechSynthesisUtterance(state.lines[id]);
+          u.onstart=function(){
+            if(play!==p) return;
+            if(!p.voiced){ p.voiced=true; clearTimeout(p.timer); p.timer=setTimeout(function(){ if(play===p) stopPlay(true); }, total*1600+6000); }   // if the voice never reports its end, the video still ends
+            show(i);
+          };
+          u.onend=function(){ if(play===p && p.voiced && i===ids.length-1) stopPlay(true); };
+          u.onerror=function(){ if(play===p && p.voiced && i===ids.length-1) stopPlay(true); };
+          synth.speak(u);
+        });
+      }catch(e){}
+      show(0);
+      // no voice started within a moment: this browser stays silent, so the slides run on a timer
+      p.timer=setTimeout(function(){ if(play===p && !p.voiced){ try{ synth.cancel(); }catch(e){} timed(0); } }, 1800);
+    } else timed(0);
+    p.tick=setInterval(function(){ if(play!==p) return; var done=Math.min(1, (Date.now()-p.t0)/(total*1000)); $("barFill").style.width=Math.round(Math.max(done, (p.i+0.15)/ids.length)*100)+"%"; }, 200);
+    paint(); try{ $("stageWrap").scrollIntoView({ block:"center", behavior:"smooth" }); }catch(e){}
+  }
+
+  /* ---------- painting ---------- */
+  function paintStage(){
+    var st=$("stage"), n=state.order.length, i=Math.max(0, Math.min(state.at, n-1)), id=state.order[i]; state.at=i;
+    st.textContent=""; st.appendChild(slideNode(id));
+    $("count").textContent=(play ? "Playing \u00b7 slide " : "Slide ")+(i+1)+" of "+n;
+    $("say").textContent=state.lines[id]||"";
+    $("slideFbLbl").textContent="Feedback on slide "+(i+1);
+    $("back").disabled=i===0; $("next").disabled=i===n-1;
+  }
+  function paintLines(){
+    var box=$("lines"); box.textContent="";
+    state.order.forEach(function(id, k){
+      var sc=el("div","scene"), lab=el("label","lbl","Scene "+(k+1)), ta=el("textarea"); ta.id="line_"+id; lab.setAttribute("for", ta.id); ta.rows=2; ta.value=state.lines[id];
+      ta.addEventListener("input", function(){ state.lines[id]=ta.value.replace(/\s+/g," ").slice(0,300); if(state.slides && state.order[state.at]===id) $("say").textContent=state.lines[id]; paintGates(); grow(); });
+      ta.addEventListener("blur", function(){ ta.value=state.lines[id]=state.lines[id].trim()||base(id); paintVoice(); paintGates(); });
+      sc.appendChild(lab); sc.appendChild(ta); box.appendChild(sc);
+    });
+  }
+  function paintVoice(){
+    var box=$("vlines"); box.textContent="";
+    state.order.forEach(function(id, k){
+      var r=el("div","vline"), p=el("p","",state.lines[id]), b=el("button","btn small","Hear line "+(k+1)); b.type="button";
+      b.addEventListener("click", function(){
+        if(play) return;
+        speakOne(state.lines[id], function(heard){ state.say.voice=heard ? "A computer voice is reading line "+(k+1)+". In your own copy this is your recording." : "This browser has no voice to read with here, so the video will play without sound."; paintGates(); });
+      });
+      r.appendChild(p); r.appendChild(b); box.appendChild(r);
+    });
+  }
+  function paintGates(){
+    var ok=approved(), stepNow=!state.written ? 0 : !state.slides ? 1 : !state.voice ? 2 : !state.done ? 3 : 4;
+    var names=["Pick","Script","Slides","Voice","Video and post"], ol=$("steps"); ol.textContent="";
+    names.forEach(function(n, k){ var li=el("li", k<stepNow ? "done" : k===stepNow ? "now" : "", (k+1)+" "+n); if(k===stepNow) li.setAttribute("aria-current","step"); ol.appendChild(li); });
+    $("write").textContent=busy.write ? "Writing\u2026" : state.written ? "Write it again" : "Write the demo"; $("write").disabled=!!busy.write;
+    $("writeSay").textContent=busy.write ? "Writing a script for the watering plan\u2026" : (state.say.write||"");
+    $("script").hidden=!state.written; $("slides").hidden=!state.slides; $("voice").hidden=!(state.slides && state.voice); $("post").hidden=!state.done;
+    $("flowBtn").disabled=!!busy.flow; $("flowBtn").textContent=busy.flow ? "Changing\u2026" : "Change the flow"; $("flowSay").textContent=busy.flow ? "Working on your feedback\u2026" : (state.say.flow||"");
+    $("makeSlides").disabled=!!busy.slides; $("makeSlides").textContent=busy.slides ? "Making the slides\u2026" : state.slides ? "Make the slides again" : "Make the video slides";
+    $("slidesSay").textContent=busy.slides ? "One slide for every line\u2026" : (state.say.slides||"");
+    $("slideBtn").disabled=!!busy.slide || !!play; $("slideBtn").textContent=busy.slide ? "Changing\u2026" : "Change this slide"; $("slideSay").textContent=busy.slide ? "Working on your feedback\u2026" : (state.say.slide||"");
+    $("nav").hidden=!!play; $("playActs").hidden=!play && !state.say.play; $("stop").hidden=!play; $("bar").hidden=!play; $("playSay").textContent=play ? "The video plays here, slide by slide." : (state.say.play||"");
+    $("slideFbBox").hidden=!!play; $("voiceOpenRow").hidden=!!play || state.voice;
+    $("approve").hidden=ok; $("makeVideo").hidden=!ok; $("makeVideo").disabled=!!play; $("makeVideo").textContent=state.done ? "Make the video again" : "Make the video";
+    $("voiceSay").textContent=state.say.voice || (ok ? "Script approved. Hear any line, then make the video." : state.ok ? "The script changed after you approved it. Read it once more, then approve it again." : "Not approved yet. The video is made only from a script you approved.");
+    $("postBtn").disabled=!!busy.post; $("postBtn").textContent=busy.post ? "Changing\u2026" : "Change the post"; $("postSay").textContent=busy.post ? "Working on your feedback\u2026" : (state.say.post||"");
+    $("again").disabled=!!play;
+  }
+  function grow(){ [].forEach.call(document.querySelectorAll("#lines textarea, #postText"), function(t){ if(!t.offsetParent) return; t.style.height="auto"; t.style.height=(t.scrollHeight+2)+"px"; }); }
+  function paint(){
+    var rs=$("reason"); if(!rs.options.length) REASONS.forEach(function(r){ var o=el("option","",r.name); o.value=r.id; rs.appendChild(o); });
+    rs.value=state.reason;
+    var hero=$("heroSlide"); if(!hero.firstChild) hero.appendChild(slideNode("s4", true));
+    if(state.written && document.activeElement && /^line_/.test(document.activeElement.id||"")){ /* she is typing in a line: leave the boxes alone */ } else if(state.written) paintLines();
+    if(state.slides) paintStage();
+    if(state.slides && state.voice) paintVoice();
+    ["flow","slide","post"].forEach(function(k){ var t=$(k+"Fb"); if(document.activeElement!==t) t.value=state.fb[k]||""; });
+    var pt=$("postText"); if(state.done && document.activeElement!==pt) pt.value=state.post;
+    paintGates(); grow();
+  }
+
+  /* ---------- what the buttons do ---------- */
+  function wire(){
+    $("reason").addEventListener("change", function(){ state.reason=$("reason").value; state.say.write=state.written ? "Press Write it again to fit the story to this reason." : ""; paintGates(); });
+    $("write").addEventListener("click", function(){
+      if(busy.write) return; stopPlay(false); var keepReason=$("reason").value;
+      later("write", 900, function(){
+        var s=fresh(); s.reason=keepReason; state=s; state.written=true; ORDER.forEach(function(id){ state.lines[id]=base(id); });
+        state.say.write="Done. Six scenes, written for this reason. Read them below.";
+      });
+    });
+    $("flowFb").addEventListener("input", function(){ state.fb.flow=$("flowFb").value; });
+    $("flowBtn").addEventListener("click", function(){
+      var note=$("flowFb").value.trim().toLowerCase(); if(busy.flow) return; if(!note){ $("flowFb").focus(); return; }
+      stopPlay(false);
+      later("flow", 900, function(){
+        var had=state.slides, msg;
+        if(/short|cut|trim|fewer|less|quick|brief/.test(note)){
+          if(state.order.indexOf("s5")>=0){ state.order=state.order.filter(function(id){ return id!=="s5"; }); msg="Done. The away-mode scene is cut, so the story is five scenes."; }
+          else msg="It is already down to five scenes. Nothing was cut.";
+        } else if(/first|start|open|begin|order|move|swap|earlier|before|tap/.test(note)){
+          state.order=["s1","s4"].concat(state.order.filter(function(id){ return id!=="s1" && id!=="s4"; })); msg="Done. The one-tap scene now comes second, right after the opening.";
+        } else {
+          var n=0; state.order.forEach(function(id){ var s=SCENES[id]; if(s.tight && state.lines[id]===s.line){ state.lines[id]=s.tight; n++; } });
+          msg=n ? "Done. "+n+" lines are shorter now. Lines you typed yourself are untouched." : "Nothing changed: the lines are already tight, or they are your own words.";
+        }
+        if(had && /^Done/.test(msg)){ state.slides=false; state.voice=false; state.done=false; state.ok=""; msg+=" Make the video slides again to match."; }
+        state.say.flow=msg+PREP+" Try \u201cmake it shorter\u201d or \u201cstart with the one tap\u201d."; state.fb.flow="";
+      });
+    });
+    $("makeSlides").addEventListener("click", function(){
+      if(busy.slides) return; stopPlay(false);
+      later("slides", 1000, function(){ state.slides=true; state.at=0; state.alt={}; state.scr={}; state.done=false; state.say.slides="Done. "+state.order.length+" slides, one for every line."; state.say.slide=""; });
+    });
+    $("back").addEventListener("click", function(){ state.at--; state.say.slide=""; paintStage(); paintGates(); });
+    $("next").addEventListener("click", function(){ state.at++; state.say.slide=""; paintStage(); paintGates(); });
+    $("slideFb").addEventListener("input", function(){ state.fb.slide=$("slideFb").value; });
+    $("slideBtn").addEventListener("click", function(){
+      var note=$("slideFb").value.trim().toLowerCase(); if(busy.slide || play) return; if(!note){ $("slideFb").focus(); return; }
+      later("slide", 900, function(){
+        var id=state.order[state.at], S=SLIDES[id], msg;
+        if(/screen|phone|show|after|tap|press/.test(note)){
+          if(S.screen2){ state.scr[id]=!state.scr[id]; msg=state.scr[id] ? "Done. The phone now shows the list after the tap." : "Done. The phone shows the list before the tap again."; }
+          else msg=S.pic ? "This slide has a picture, not a screen. Ask for a different headline instead." : "This demo has one screen for this slide. Ask for a different headline instead, or try this on slide "+(state.order.indexOf("s4")+1)+".";
+        } else { state.alt[id]=!state.alt[id]; msg="Done. The headline now reads \u201c"+(state.alt[id] ? S.alt.head : S.head)+"\u201d."; }
+        state.say.slide=msg+PREP; state.fb.slide="";
+      });
+    });
+    $("openVoice").addEventListener("click", function(){ state.voice=true; paint(); try{ $("voice").scrollIntoView({ block:"start", behavior:"smooth" }); }catch(e){} });
+    $("approve").addEventListener("click", function(){ state.ok=sig(); delete state.say.voice; paintGates(); });
+    $("makeVideo").addEventListener("click", function(){ if(!approved()) return; delete state.say.voice; startPlay(); });
+    $("again").addEventListener("click", function(){ if(approved()) startPlay(); else { state.say.voice=""; paintGates(); try{ $("voice").scrollIntoView({ block:"start", behavior:"smooth" }); }catch(e){} } });
+    $("stop").addEventListener("click", function(){ stopPlay(false); });
+    $("postText").addEventListener("input", function(){ state.post=$("postText").value.slice(0,3000); grow(); });
+    $("copy").addEventListener("click", function(){
+      var t=$("postText"), byHand=function(){ try{ t.focus(); t.select(); }catch(e){} $("copySay").textContent="Press Ctrl+C or Cmd+C to copy."; };
+      try{ navigator.clipboard.writeText(t.value).then(function(){ $("copySay").textContent="Copied."; }, byHand); }catch(e){ byHand(); }
+    });
+    $("postFb").addEventListener("input", function(){ state.fb.post=$("postFb").value; });
+    $("postBtn").addEventListener("click", function(){
+      var note=$("postFb").value.trim().toLowerCase(); if(busy.post) return; if(!note){ $("postFb").focus(); return; }
+      later("post", 900, function(){
+        if(/short|brief|tight|less|cut|trim/.test(note)){ state.post=postText(true); state.say.post="Done. The post is one short paragraph now, with both links."; }
+        else { state.hook2=!state.hook2; state.post=postText(false); state.say.post="Done. The post opens with a different line now."; }
+        state.say.post+=PREP; state.fb.post="";
+      });
+    });
+    $("reset").addEventListener("click", function(){ stopPlay(false); state=fresh(); paint(); try{ window.scrollTo({ top:0, behavior:"smooth" }); }catch(e){} });
+  }
+
+  /* ---------- start, with whatever this page held before it was reloaded ---------- */
+  function start(saved){
+    try{ if(saved && typeof saved==="object" && saved.order && saved.lines){ var s=fresh(); Object.keys(s).forEach(function(k){ if(saved[k]!==undefined) s[k]=saved[k]; }); s.order=s.order.filter(function(id){ return SCENES[id]; }); if(REASONS.some(function(r){ return r.id===s.reason; }) && s.order.length) state=s; } }catch(e){ state=fresh(); }
+    wire(); paint();
+  }
+  var hot=window.claude && window.claude.hot;
+  if(hot && hot.snapshot){ try{ hot.snapshot(function(){ return state; }); }catch(e){} }
+  if(hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+})();
+</script>
+</body>
+</html>
