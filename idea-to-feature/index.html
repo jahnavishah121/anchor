@@ -792,11 +792,6 @@ header.top:has(#quickNav) #menuNow{position:absolute;width:1px;height:1px;overfl
     <h2><button class="fold" id="todayFold" type="button" aria-expanded="true" aria-controls="today"><span>Today</span><span class="foldcount" id="todayCount"></span><span class="caret">›</span></button></h2>
     <div class="group" id="today"></div>
   </section>
-  <section id="bigSec" aria-labelledby="bigH" data-build="bmy8wymur" hidden>
-    <h2 class="sectitle" id="bigH">Big tasks</h2>
-    <p class="why" id="bigNudge" role="status" hidden></p>
-    <div class="group" id="bigList"></div>
-  </section>
   <h2 class="sectitle" id="todoTitle">To-do list</h2>
   <div id="dayBar" data-build="bmy8wymur" hidden><p class="why" id="daySay" role="status"></p><div class="acts"><button class="btn small" id="dayMore" type="button" hidden></button><label class="why">Free minutes today <input type="number" id="dayMin" min="0" max="900" step="15" style="width:6em"></label></div></div>
   <section id="nowSec" hidden>
@@ -806,6 +801,11 @@ header.top:has(#quickNav) #menuNow{position:absolute;width:1px;height:1px;overfl
   <section id="nextSec" hidden>
     <h3 class="sub">Up next</h3>
     <div class="group" id="next"></div>
+  </section>
+  <section id="bigSec" aria-label="More on your to-do list" data-build="bmy8wymur" hidden>
+    <h2 class="sectitle" id="bigH" hidden>Big tasks</h2>
+    <p class="why" id="bigNudge" role="status" hidden></p>
+    <div class="group" id="bigList"></div>
   </section>
   <p class="why" id="skipAll" data-build="bmy40l9sy" hidden></p>
   <section class="group" id="heldSec" aria-label="Held tasks" hidden></section>
