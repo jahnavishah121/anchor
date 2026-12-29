@@ -51,5 +51,21 @@
   "text": "Tell me which plants need water today, without me checking each pot.",
   "kind": "feature",
   "at": "2026-01-01T09:00:00Z"
+ },
+ "people/sam": {
+  "name": "Sam",
+  "role": "Friend",
+  "note": "A friend from the allotment",
+  "points": []
+ },
+ "interests/sam": {
+  "name": "Sam",
+  "likes": [
+   {
+    "t": "growing tomatoes",
+    "by": "you",
+    "at": "2026-12-01T10:00:00Z"
+   }
+  ]
  }
 }

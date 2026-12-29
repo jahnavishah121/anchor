@@ -3,7 +3,7 @@
 Catch an idea, rank it against your goals, find the pain point behind it, turn it into a persona and jobs to be done, then have Claude build it into the same page.
 
 ## What is here
-- `index.html` the whole app, every module: Top 10, Agenda, Backlog, Discovery, Demos, AI actions, Shopping, Comments to answer, Mornings, Upskill, Approach, Paraphrase, Personas, a second list, Build this and the tour. Your own data starts empty apart from the made-up starter.
+- `index.html` the whole app, every module: Top 10, Agenda, Backlog, Discovery, Demos, AI actions, Shopping, Comments to answer, Mornings, Upskill, Approach, Paraphrase, Personas, a second list, Build this and the tour, and Share (who would care about something you want to share). Your own data starts empty apart from the made-up starter.
 - `kb/Goals.txt`, `kb/Relationships.txt` made-up files the page reads.
 - `BUILD_PROMPT.md` what to tell Claude to set it up, and the rules it follows when you press Build this.
 - `DATA.md` what the page stores.
