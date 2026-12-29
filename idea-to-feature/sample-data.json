@@ -1,0 +1,55 @@
+{
+ "list/current": {
+  "updated": "today",
+  "updatedIso": "2026-01-01T09:00:00Z",
+  "mode": "Normal",
+  "doneToday": "",
+  "tasks": [
+   {
+    "id": "s1",
+    "section": "now",
+    "tag": "Home",
+    "title": "Water the herbs on the windowsill",
+    "minutes": 5,
+    "why": "They are on your list every two days."
+   },
+   {
+    "id": "s2",
+    "section": "now",
+    "tag": "Health",
+    "title": "Book the dentist check-up",
+    "minutes": 5,
+    "why": "It has waited two weeks."
+   },
+   {
+    "id": "s3",
+    "section": "now",
+    "tag": "Friends",
+    "title": "Reply to Sam about Saturday",
+    "minutes": 3,
+    "why": "Sam asked yesterday."
+   },
+   {
+    "id": "s4",
+    "section": "today",
+    "tag": "Learning",
+    "title": "Practise ten minutes of guitar",
+    "minutes": 10,
+    "why": "It serves your goal of playing one full song."
+   },
+   {
+    "id": "s5",
+    "section": "today",
+    "tag": "Home",
+    "title": "Sort the seed packets",
+    "minutes": 15,
+    "why": "Planting starts soon."
+   }
+  ]
+ },
+ "backlog/a1": {
+  "text": "Tell me which plants need water today, without me checking each pot.",
+  "kind": "feature",
+  "at": "2026-01-01T09:00:00Z"
+ }
+}
